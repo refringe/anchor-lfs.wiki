@@ -1,0 +1,130 @@
+# Docker
+
+Anchor LFS ships with a multi-stage Dockerfile and a Docker Compose file for easy container deployment.
+
+## Docker Compose (Recommended)
+
+The simplest way to run Anchor LFS in Docker:
+
+```bash
+# Copy and edit the configuration
+cp config.toml.example config.toml
+# Edit config.toml with your endpoints...
+
+# Start the container
+docker compose up -d
+```
+
+### Default `docker-compose.yml`
+
+```yaml
+services:
+  anchor-lfs:
+    build: .
+    ports:
+      - "5420:5420"
+    volumes:
+      - ./data:/app/data
+      - ./config.toml:/app/config.toml:ro
+    environment:
+      - ANCHOR_LFS_LISTEN=:5420
+    restart: unless-stopped
+```
+
+### Key Points
+
+- **Config file** is mounted read-only (`:ro`) at `/app/config.toml`
+- **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
+- The container runs as a non-root `anchor` user
+- The container automatically restarts unless explicitly stopped
+
+### Makefile Shortcuts
+
+| Command | Description |
+|---------|-------------|
+| `make docker-build` | Build the Docker image |
+| `make docker-up` | Start containers in the background |
+| `make docker-down` | Stop and remove containers |
+| `make docker-logs` | Tail container logs |
+
+## Building the Docker Image Manually
+
+```bash
+docker build \
+  --build-arg VERSION=$(git describe --tags --always) \
+  --build-arg COMMIT=$(git rev-parse --short HEAD) \
+  --build-arg DATE=$(date -u '+%Y-%m-%dT%H:%M:%SZ') \
+  -t anchor-lfs .
+```
+
+## Running the Container Manually
+
+```bash
+docker run -d \
+  --name anchor-lfs \
+  -p 5420:5420 \
+  -v $(pwd)/data:/app/data \
+  -v $(pwd)/config.toml:/app/config.toml:ro \
+  --restart unless-stopped \
+  anchor-lfs
+```
+
+## Docker Compose with S3 Storage
+
+When using S3 storage, you don't need the data volume for objects (but still need it for locks and the signing key):
+
+```yaml
+services:
+  anchor-lfs:
+    build: .
+    ports:
+      - "5420:5420"
+    volumes:
+      - ./data:/app/data
+      - ./config.toml:/app/config.toml:ro
+    environment:
+      - ANCHOR_LFS_STORAGE_BACKEND=s3
+      - ANCHOR_LFS_S3_BUCKET=my-lfs-bucket
+      - ANCHOR_LFS_S3_REGION=us-east-1
+      - ANCHOR_LFS_S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
+      - ANCHOR_LFS_S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
+    restart: unless-stopped
+```
+
+Store credentials in a `.env` file alongside your `docker-compose.yml`:
+
+```bash
+S3_ACCESS_KEY_ID=your-access-key
+S3_SECRET_ACCESS_KEY=your-secret-key
+```
+
+## Docker Compose with a Reverse Proxy
+
+See the [[Reverse Proxy]] page for examples of running Anchor LFS behind Nginx or Caddy using Docker Compose.
+
+## Dockerfile Details
+
+The Dockerfile uses a two-stage build:
+
+1. **Build stage** (`golang:1.26-alpine`): Downloads dependencies, compiles a static binary with `CGO_ENABLED=0`
+2. **Runtime stage** (`alpine:3.21`): Minimal image with just the binary, running as a non-root `anchor` user
+
+The final image is small and contains only the compiled binary and the Alpine base.
+
+## Persistent Data
+
+The `/app/data` directory inside the container holds:
+
+| Path | Description |
+|------|-------------|
+| `/app/data/<endpoint>/` | LFS objects (local storage backend only) |
+| `/app/data/locks/<endpoint>/` | File lock state (JSON) |
+| `/app/data/signing.key` | Auto-generated HMAC signing key |
+
+Always mount this as a volume to persist data across container restarts.
+
+## Next Steps
+
+- [[Configuration]]: Full configuration reference
+- [[Reverse Proxy]]: Proxy setup with Docker Compose
+- [[Storage Backends]]: Local vs. S3 storage
