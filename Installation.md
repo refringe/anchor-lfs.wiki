@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **Go 1.26** or later (for building from source)
+- **Go 1.27** or later (for building from source)
 - **Git** (for cloning the repository and version detection)
 
 ## Building from Source

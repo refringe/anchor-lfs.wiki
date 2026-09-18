@@ -106,8 +106,8 @@ See the [[Reverse Proxy]] page for examples of running Anchor LFS behind Nginx o
 
 The Dockerfile uses a two-stage build:
 
-1. **Build stage** (`golang:1.26-alpine`): Downloads dependencies, compiles a static binary with `CGO_ENABLED=0`
-2. **Runtime stage** (`alpine:3.21`): Minimal image with just the binary, running as a non-root `anchor` user
+1. **Build stage** (`golang:1.27-alpine`): Downloads dependencies, compiles a static binary with `CGO_ENABLED=0`
+2. **Runtime stage** (`alpine:3.24`): Minimal image with just the binary, running as a non-root `anchor` user
 
 The final image is small and contains only the compiled binary and the Alpine base.
 

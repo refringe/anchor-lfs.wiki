@@ -63,7 +63,7 @@ rate_limit_window = "24h"
 
 ### OID Validation
 
-Object IDs (OIDs) must be exactly 64 hexadecimal characters (representing a SHA-256 hash). Invalid OIDs are rejected.
+Object IDs (OIDs) must be exactly 64 hexadecimal characters (representing a SHA-256 hash). Invalid OIDs are rejected with a `422` by the HTTP layer, and the storage adapters independently validate every OID before building a filesystem path or S3 key, so a malformed OID can never reach the disk or the bucket.
 
 ### Upload Integrity
 
