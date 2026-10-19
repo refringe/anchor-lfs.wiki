@@ -169,7 +169,7 @@ Upload an LFS object. Not rate limited. Requires a valid HMAC signature on the U
 | Header | Required | Description |
 |--------|----------|-------------|
 | `Content-Length` | Yes | Size of the upload in bytes. Must match the declared size. |
-| `Content-Type` | No | Should be `application/octet-stream` or omitted. |
+| `Content-Type` | No | Ignored. The body is treated as opaque bytes, so any value (or none) is accepted. |
 
 **Upload Process:**
 
