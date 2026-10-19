@@ -87,6 +87,8 @@ services:
   anchor-lfs:
     build: .
     volumes:
+      # On Linux hosts, create the data directory owned by the image's anchor user first:
+      # mkdir -p data && sudo chown 100:101 data
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     restart: unless-stopped
@@ -130,6 +132,8 @@ services:
   anchor-lfs:
     build: .
     volumes:
+      # On Linux hosts, create the data directory owned by the image's anchor user first:
+      # mkdir -p data && sudo chown 100:101 data
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     restart: unless-stopped
@@ -208,6 +212,8 @@ services:
   anchor-lfs:
     build: .
     volumes:
+      # On Linux hosts, create the data directory owned by the image's anchor user first:
+      # mkdir -p data && sudo chown 100:101 data
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     labels:

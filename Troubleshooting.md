@@ -40,6 +40,16 @@ The configured signing key is too short. Generate a proper key:
 openssl rand -hex 32
 ```
 
+### "data directory ... is not writable"
+
+The server process cannot create files in `data_directory`. The log line includes the `uid` and `gid` the server runs as; give that user ownership of the directory. For the Docker image (uid 100, gid 101):
+
+```bash
+sudo chown -R 100:101 data
+```
+
+On Linux this usually means Docker created `./data` as `root` on first start. See [[Docker]] for details. For a systemd install, see [[Running the Server]].
+
 ### "storage backend requires s3_bucket" / "requires s3_region"
 
 When using S3 storage, both `s3_bucket` and `s3_region` are required.

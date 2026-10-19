@@ -11,6 +11,9 @@ The simplest way to run Anchor LFS in Docker:
 cp config.toml.example config.toml
 # Edit config.toml with your endpoints...
 
+# Linux hosts only: create the data directory owned by the container user
+mkdir -p data && sudo chown 100:101 data
+
 # Start the container
 docker compose up -d
 ```
@@ -24,6 +27,8 @@ services:
     ports:
       - "5420:5420"
     volumes:
+      # On Linux hosts, create the data directory owned by the image's anchor user first:
+      # mkdir -p data && sudo chown 100:101 data
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     environment:
@@ -35,8 +40,18 @@ services:
 
 - **Config file** is mounted read-only (`:ro`) at `/app/config.toml`
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
-- The container runs as a non-root `anchor` user
+- The container runs as a non-root `anchor` user (uid 100, gid 101)
 - The container automatically restarts unless explicitly stopped
+
+### Data Directory Ownership on Linux
+
+If `./data` does not exist when the container first starts, Docker creates it owned by `root`. The `anchor` user cannot write to it, so the server exits with `data directory "./data" is not writable` and the container restarts in a loop. Create the directory with the right owner before the first start:
+
+```bash
+mkdir -p data && sudo chown 100:101 data
+```
+
+Docker Desktop on macOS and Windows maps file ownership on bind mounts, so this step is only needed on Linux hosts.
 
 ### Makefile Shortcuts
 
@@ -60,6 +75,8 @@ docker build \
 ## Running the Container Manually
 
 ```bash
+mkdir -p data && sudo chown 100:101 data  # Linux hosts only
+
 docker run -d \
   --name anchor-lfs \
   -p 5420:5420 \
@@ -80,6 +97,8 @@ services:
     ports:
       - "5420:5420"
     volumes:
+      # On Linux hosts, create the data directory owned by the image's anchor user first:
+      # mkdir -p data && sudo chown 100:101 data
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     environment:
@@ -121,7 +140,7 @@ The `/app/data` directory inside the container holds:
 | `/app/data/locks/<endpoint>/` | File lock state (JSON) |
 | `/app/data/signing.key` | Auto-generated HMAC signing key |
 
-Always mount this as a volume to persist data across container restarts.
+Always mount this as a volume to persist data across container restarts. The directory must be writable by uid 100, gid 101 (see [Data Directory Ownership on Linux](#data-directory-ownership-on-linux)).
 
 ## Next Steps
 
