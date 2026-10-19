@@ -32,6 +32,10 @@ The `endpoint` value has a trailing slash, an empty segment (`//`), or a dot seg
 
 Two endpoints have the same `endpoint` path. Each endpoint must have a unique path.
 
+### "uses the same storage directory"
+
+Two endpoints map to the same storage directory, so they would share objects and locks. The directory name is the endpoint path without its leading slash, with `/` replaced by `_`, compared ignoring case: `/org/repo`, `/org_repo`, and `/Org/Repo` all collide. Rename one of the endpoints. The `registered endpoint` log line shows each endpoint's `directory`.
+
 ### "path is reserved"
 
 The endpoint path conflicts with a reserved server path (e.g., `/health`). Choose a different path.
