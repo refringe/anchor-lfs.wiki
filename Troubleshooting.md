@@ -20,6 +20,14 @@ At least one `[[endpoints]]` block is required in the configuration file.
 
 Every endpoint must have both `name` and `endpoint` fields set.
 
+### "path ... must start with "/""
+
+The `endpoint` value is missing its leading slash. Use `/org/repo`, not `org/repo`.
+
+### "path ... is not a clean path"
+
+The `endpoint` value has a trailing slash, an empty segment (`//`), or a dot segment (`.`, `..`). The error message suggests the corrected path; for example, `/org/repo/` becomes `/org/repo`.
+
 ### "duplicate endpoint path"
 
 Two endpoints have the same `endpoint` path. Each endpoint must have a unique path.
