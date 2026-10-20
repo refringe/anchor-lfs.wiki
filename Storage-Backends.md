@@ -98,6 +98,8 @@ When `s3_presigned_urls` is enabled (the default), the server generates presigne
 
 When disabled, the Anchor LFS server proxies all transfers. Clients upload to and download from the server, which then forwards data to/from S3.
 
+In proxy mode, uploads stream through the server in 8 MiB parts, so each upload in progress holds about 8 MiB of memory. Objects up to 8 MiB are sent as a single request and larger objects as an S3 multipart upload (parts grow beyond 8 MiB only for objects over about 78 GiB, to stay within S3's 10,000-part limit). The server checks the SHA-256 against the OID before the object is written, and abandons the upload on a mismatch, so a corrupt object never appears in the bucket.
+
 ### Provider-Specific Examples
 
 #### AWS S3
