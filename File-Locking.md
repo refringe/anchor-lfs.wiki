@@ -46,7 +46,7 @@ Locks are stored as JSON files on the local filesystem, regardless of the config
 <data_directory>/locks/<endpoint>/locks.json
 ```
 
-Each endpoint has its own lock file. The lock store uses an in-memory cache that validates against the on-disk file's modification time and size to detect external changes.
+Each endpoint has its own lock file. The lock store uses an in-memory cache that validates against the on-disk file's identity, modification time, and size to detect external changes. Creating or releasing a lock takes an advisory lock on `locks.json.lock` in the same directory, so processes sharing a `data_directory` do not overwrite each other's changes. Run one Anchor LFS instance per `data_directory`; see [Storage Backends](Storage-Backends#running-more-than-one-instance).
 
 ### Lock Record Fields
 

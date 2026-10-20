@@ -33,9 +33,9 @@ All transfer URLs (download, upload, verify) are signed with HMAC-SHA256 to prev
 - **Minimum size**: 32 bytes (64 hex characters)
 - **Memory safety**: Signing key material is zeroed in memory during graceful shutdown
 
-### Multi-Instance Deployments
+### Replacing or Overlapping Instances
 
-If running multiple Anchor LFS instances behind a load balancer, all instances must share the same `signing_key`. Otherwise, a URL signed by one instance will be rejected by another. Set the key explicitly in the configuration rather than relying on auto-generation.
+Anchor LFS supports one running instance per `data_directory` (see [Storage Backends](Storage-Backends#running-more-than-one-instance)). If two instances overlap, for example while a server is being replaced, they must use the same `signing_key`; otherwise a URL signed by one instance is rejected by the other. An auto-generated key lives in the `data_directory`, so set the key explicitly in the configuration whenever the instances do not share that directory.
 
 ## Rate Limiting
 

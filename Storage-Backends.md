@@ -162,7 +162,6 @@ export ANCHOR_LFS_S3_SECRET_ACCESS_KEY=your-secret
 ### When to Use S3 Storage
 
 - Large deployments with many or very large objects
-- Multi-server or highly available setups
 - When you want offsite or redundant storage
 - When you want to reduce bandwidth through your server (using presigned URLs)
 
@@ -174,6 +173,14 @@ Regardless of the storage backend, the following data is always stored locally i
 - **Signing key** (`signing.key`): Auto-generated HMAC signing key
 
 Ensure the `data_directory` volume is persistent even when using S3 storage.
+
+### Running More Than One Instance
+
+Run a single Anchor LFS instance per `data_directory`. S3 storage moves objects off the server, but lock state and the signing key stay local, and the rate limiter and authentication cache live in each process's memory, so S3 does not make a multi-instance deployment safe.
+
+Lock changes take an advisory file lock (`locks/<endpoint>/locks.json.lock`), so two processes that briefly share a `data_directory` (for example, an old and a new container during a restart) do not lose each other's lock changes. This depends on the filesystem honouring advisory locks; local disks do, but some network filesystems do not.
+
+When an instance is replaced by one with a different `data_directory`, set `signing_key` explicitly so transfer URLs signed by the old instance stay valid. See [[Security]].
 
 ## Next Steps
 
