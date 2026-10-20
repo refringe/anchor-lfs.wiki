@@ -44,6 +44,10 @@ The endpoint path conflicts with a reserved server path (e.g., `/health`). Choos
 
 When using a non-`github.com` repository URL with `authentication = "github"`, you must also set `github_api_url` to the GitHub Enterprise API endpoint.
 
+### "visibility "private" requires authentication "github""
+
+An endpoint is marked `private` but uses `authentication = "none"`, which would let anyone read and write it. Either set `authentication = "github"` to protect it, or set `visibility = "public"` if it is a local development endpoint that is meant to be open.
+
 ### "signing_key must be at least 32 bytes (64 hex characters)"
 
 The configured signing key is too short. Generate a proper key:

@@ -64,7 +64,7 @@ Each lock record contains:
 Lock ownership is determined by the authenticated user:
 
 - **GitHub authentication**: The lock owner is the GitHub username associated with the Personal Access Token
-- **No authentication**: The lock owner is the Basic Auth username if provided, or `"anonymous"` if no credentials are sent
+- **No authentication**: The lock owner is the Basic Auth username if provided, or `"anonymous"` if no credentials are sent. Any client can send any username, so locks on a `none` endpoint are advisory only: anyone can release them by claiming the owner's name.
 
 Only the lock owner can unlock a file, unless the `force` flag is used.
 

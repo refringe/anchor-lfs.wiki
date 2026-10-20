@@ -30,7 +30,9 @@ The PAT must have access to the repository configured in the endpoint's `url` fi
 
 ### No Authentication
 
-The `none` method allows all operations without credentials. This is intended for local development and testing only.
+The `none` method allows all operations without credentials. This is intended for local development and testing only: anyone who can reach the endpoint can download, upload, and create or release any lock. The server logs a warning at startup for every `none` endpoint.
+
+`none` is only accepted with `visibility = "public"`. A `private` endpoint with `authentication = "none"` would be open to everyone despite its label, so the server refuses to start with that combination.
 
 ```toml
 [[endpoints]]
@@ -41,7 +43,7 @@ visibility = "public"
 authentication = "none"
 ```
 
-When using `none` authentication, lock ownership uses the Basic Auth username if provided, or `"anonymous"` if not.
+When using `none` authentication, lock ownership uses the Basic Auth username if provided, or `"anonymous"` if not. Because clients choose that name freely, lock ownership is not enforced.
 
 ## Visibility Modes
 
@@ -64,6 +66,7 @@ visibility = "private"
 
 - **Downloads**: Require authentication with pull permission
 - **Uploads**: Require authentication with push permission
+- Requires `authentication = "github"`
 
 ## GitHub Enterprise
 
