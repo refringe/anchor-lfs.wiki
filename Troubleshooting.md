@@ -148,14 +148,14 @@ The disk is full or has insufficient space. Free up disk space or switch to S3 s
 
 ### 429 Too Many Requests
 
-You've exceeded the rate limit. The response includes a `Retry-After` header indicating when to retry.
+A client IP has made more than `rate_limit_tokens` batch or lock requests in the current window. The response includes a `Retry-After` header giving the seconds until the window ends, and Git LFS clients wait that long before retrying. Object downloads and uploads are not rate limited.
 
-To increase the limit:
+Many users behind one NAT or proxy share a single IP and budget. To allow more requests, raise the token count rather than lengthening the window, since a longer window means a longer wait once the budget runs out:
 
 ```toml
 [options]
-rate_limit_tokens = 50000
-rate_limit_window = "24h"
+rate_limit_tokens = 3000
+rate_limit_window = "1m"
 ```
 
 ## S3 Storage Issues

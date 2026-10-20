@@ -25,8 +25,8 @@ data_directory = "./data"
 additional_logging = false
 #base_url = "https://lfs.example.com"
 #max_upload_size = 5368709120
-#rate_limit_tokens = 10000
-#rate_limit_window = "24h"
+#rate_limit_tokens = 600
+#rate_limit_window = "1m"
 #auth_cache_ttl = "60s"
 #signing_key = ""
 #url_expiry = "10m"
@@ -41,8 +41,8 @@ additional_logging = false
 | `additional_logging` | bool | `false` | Enable human-readable console logging at debug level. When `false`, logs are JSON-formatted to stderr. |
 | `base_url` | string | _(derived from headers)_ | External base URL for transfer action hrefs (e.g., `https://lfs.example.com`). **Recommended for production.** If omitted, URLs are derived from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers. |
 | `max_upload_size` | int64 | `5368709120` (5 GiB) | Maximum allowed upload size in bytes. Uploads exceeding this are rejected during batch negotiation. |
-| `rate_limit_tokens` | uint64 | `10000` | Number of tokens in the per-IP rate limiter bucket. |
-| `rate_limit_window` | duration | `24h` | Window over which rate limit tokens are replenished. Uses Go duration syntax (e.g., `1h`, `30m`, `24h`). |
+| `rate_limit_tokens` | uint64 | `600` | Batch and lock requests each client IP may make per `rate_limit_window`. Object transfers are not counted. |
+| `rate_limit_window` | duration | `1m` | Length of the fixed rate limit window. The full budget is restored when each window ends, and a limited client waits until then. Uses Go duration syntax (e.g., `30s`, `1m`, `1h`). |
 | `auth_cache_ttl` | duration | `60s` | How long GitHub authentication results are cached. Set to `0s` to disable caching entirely. |
 | `signing_key` | string (hex) | _(auto-generated)_ | HMAC signing key for transfer URLs, hex-encoded. Minimum 32 bytes (64 hex characters). If omitted, a key is auto-generated and saved to `<data_directory>/signing.key`. Generate one with: `openssl rand -hex 32` |
 | `url_expiry` | duration | `10m` | How long signed transfer URLs remain valid. Uses Go duration syntax. |

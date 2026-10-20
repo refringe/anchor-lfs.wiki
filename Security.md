@@ -39,25 +39,25 @@ Anchor LFS supports one running instance per `data_directory` (see [Storage Back
 
 ## Rate Limiting
 
-Per-IP rate limiting protects against abuse using a token bucket algorithm.
+Per-IP rate limiting protects the batch and lock API against abuse using a fixed window counter.
 
 ### Configuration
 
 ```toml
 [options]
-rate_limit_tokens = 10000
-rate_limit_window = "24h"
+rate_limit_tokens = 600
+rate_limit_window = "1m"
 ```
 
 ### Behaviour
 
-- **Per-IP**: Each client IP gets its own token bucket
+- **Per-IP**: Each client IP gets its own budget
 - **Real IP detection**: Uses the [`realclientip-go`](https://github.com/realclientip/realclientip-go) library to extract the real client IP from reverse proxy headers
-- **Token bucket**: Each IP starts with `rate_limit_tokens` tokens. Each rate-limited request consumes one token. Tokens are replenished over `rate_limit_window`.
-- **Rate-limited endpoints**: Batch, download, verify, and all lock operations
-- **Not rate-limited**: Upload (uploads are authenticated and size-bounded)
+- **Fixed window**: Each IP may make `rate_limit_tokens` rate-limited requests per `rate_limit_window`. The budget is restored in full when the window ends, not gradually, so keep the window short: with a `24h` window, a client that runs out waits up to a day.
+- **Rate-limited endpoints**: Batch and all lock operations
+- **Not rate-limited**: Object download, upload and verify. These need a signed, time-limited URL that only a rate-limited batch request can issue, and one batch request covers up to 1,000 objects (Git LFS sends 100 at a time).
 - **Fail-open**: If the rate limiter encounters an internal error, requests pass through rather than being rejected (prevents limiter failures from causing outages)
-- **429 response**: Rate-limited requests receive HTTP `429 Too Many Requests` with a `Retry-After` header
+- **429 response**: Rate-limited requests receive HTTP `429 Too Many Requests` with a `Retry-After` header giving the seconds until the window ends. Git LFS clients wait that long and retry.
 
 ## Input Validation
 

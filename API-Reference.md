@@ -143,7 +143,7 @@ If an individual object has an error (e.g., not found during download, exceeds m
 GET {prefix}/objects/{oid}
 ```
 
-Download an LFS object. Rate limited. Requires a valid HMAC signature on the URL.
+Download an LFS object. Not rate limited. Requires a valid HMAC signature on the URL.
 
 **Features:**
 
@@ -186,7 +186,7 @@ Upload an LFS object. Not rate limited. Requires a valid HMAC signature on the U
 POST {prefix}/objects/verify
 ```
 
-Verify that an uploaded object was stored correctly. Rate limited.
+Verify that an uploaded object was stored correctly. Not rate limited. Requires a valid HMAC signature on the URL.
 
 **Request:**
 
