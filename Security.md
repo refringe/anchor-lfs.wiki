@@ -69,8 +69,9 @@ Object IDs (OIDs) must be exactly 64 hexadecimal characters (representing a SHA-
 
 - `Content-Length` header is required for all uploads
 - Uploads exceeding `max_upload_size` are rejected during batch negotiation
-- SHA-256 hash is computed during upload and verified against the declared OID
-- Mismatched objects are deleted immediately
+- Local storage and proxied S3 uploads compute the SHA-256 while receiving the data and store the object only if it matches the declared OID
+- Presigned S3 uploads sign the expected SHA-256 and size into the URL, so the storage provider rejects any other bytes (see [Storage Backends](Storage-Backends#presigned-urls))
+- An object whose hash does not match is never written
 
 ### Lock Path Validation
 

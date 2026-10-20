@@ -95,7 +95,7 @@ When using S3 storage, both `s3_bucket` and `s3_region` are required.
 
 ### Uploads Fail with "hash mismatch"
 
-The uploaded file's SHA-256 hash doesn't match the declared OID. This usually indicates:
+The uploaded file's SHA-256 hash doesn't match the declared OID. With presigned S3 uploads, the storage provider reports this itself as `BadDigest`. This usually indicates:
 
 - File corruption during transfer
 - A proxy or middleware is modifying the request body
@@ -115,6 +115,8 @@ Also check your reverse proxy configuration. Nginx defaults to a 1 MB body size 
 ```nginx
 client_max_body_size 0;  # Disable limit
 ```
+
+With S3 storage and presigned URLs, objects over 5 GiB are refused with "object exceeds the maximum size for a direct upload to storage", whatever `max_upload_size` is. Set `s3_presigned_urls = false` to upload them through the server.
 
 ### Downloads Return 403 Forbidden
 
@@ -176,6 +178,7 @@ If clients can't access presigned URLs:
 
 - Ensure the S3 bucket is accessible from the client network
 - Check CORS configuration on the bucket if clients are web-based
+- Uploads failing with `SignatureDoesNotMatch` mean the client did not send the `x-amz-checksum-sha256` header from the upload action, or something between the client and the bucket removed it
 - Try disabling presigned URLs to proxy through the server: `s3_presigned_urls = false`
 - For S3-compatible services, try enabling path-style addressing: `s3_force_path_style = true`
 

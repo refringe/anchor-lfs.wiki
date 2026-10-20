@@ -118,6 +118,8 @@ Negotiate downloads or uploads for one or more objects. Rate limited.
 | `upload` | Upload operation, object doesn't exist | URL to upload the object |
 | `verify` | Upload operation, object doesn't exist | URL to verify the upload (called after upload) |
 
+With S3 storage and presigned URLs enabled, `upload` and `download` actions point directly at the bucket, and each `upload` action carries a `header` map (an `x-amz-checksum-sha256` value) that the client must send with the upload. Git LFS clients do this automatically.
+
 **Error responses per object:**
 
 If an individual object has an error (e.g., not found during download, exceeds max size during upload), the response includes an `error` field instead of `actions`:
