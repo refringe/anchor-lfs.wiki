@@ -24,6 +24,7 @@ listen_address = ":5420"
 data_directory = "./data"
 additional_logging = false
 #base_url = "https://lfs.example.com"
+#trusted_proxies = ["127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
 #max_upload_size = 5368709120
 #rate_limit_tokens = 600
 #rate_limit_window = "1m"
@@ -39,7 +40,8 @@ additional_logging = false
 | `listen_address` | string | `:5420` | Address and port the server binds to. Use `:5420` to listen on all interfaces, or `127.0.0.1:5420` to restrict to localhost. |
 | `data_directory` | string | `./data` | Path where local objects, lock state, and the signing key are stored. |
 | `additional_logging` | bool | `false` | Enable human-readable console logging at debug level. When `false`, logs are JSON-formatted to stderr. |
-| `base_url` | string | _(derived from headers)_ | External base URL for transfer action hrefs (e.g., `https://lfs.example.com`). **Recommended for production.** If omitted, URLs are derived from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers. |
+| `base_url` | string | _(derived from headers)_ | External base URL for transfer action hrefs (e.g., `https://lfs.example.com`). **Recommended for production.** If omitted, URLs are derived from the `Host` header, or from `X-Forwarded-Proto` and `X-Forwarded-Host` when a trusted proxy sends them. |
+| `trusted_proxies` | list of IPs or CIDR ranges | loopback and private ranges | Peers allowed to set `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`. These headers are removed from requests sent by any other peer, so a client connecting directly cannot choose its rate-limit IP or the generated URLs. Set `[]` to trust no one. See [Reverse Proxy](Reverse-Proxy#trusted-proxies). |
 | `max_upload_size` | int64 | `5368709120` (5 GiB) | Maximum allowed upload size in bytes. Uploads exceeding this are rejected during batch negotiation. |
 | `rate_limit_tokens` | uint64 | `600` | Batch and lock requests each client IP may make per `rate_limit_window`. Object transfers are not counted. |
 | `rate_limit_window` | duration | `1m` | Length of the fixed rate limit window. The full budget is restored when each window ends, and a limited client waits until then. Uses Go duration syntax (e.g., `30s`, `1m`, `1h`). |
@@ -48,7 +50,7 @@ additional_logging = false
 | `url_expiry` | duration | `10m` | How long signed transfer URLs remain valid. Uses Go duration syntax. |
 
 > [!WARNING]
-> **Always set `base_url` in production.** Without it, the server derives transfer URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers, which increases the attack surface. A misconfigured or missing reverse proxy could allow clients to influence the generated URLs. Setting `base_url` explicitly eliminates this risk entirely.
+> **Always set `base_url` in production.** Without it, the server derives transfer URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers, which increases the attack surface. Only peers in `trusted_proxies` can set those headers, but a client on a trusted network could still influence the generated URLs. Setting `base_url` explicitly eliminates this risk entirely.
 
 ## Storage Configuration
 
@@ -137,6 +139,7 @@ All global options and storage settings can be overridden with environment varia
 | `ANCHOR_LFS_LISTEN` | `options.listen_address` |
 | `ANCHOR_LFS_DATA_DIR` | `options.data_directory` |
 | `ANCHOR_LFS_BASE_URL` | `options.base_url` |
+| `ANCHOR_LFS_TRUSTED_PROXIES` | `options.trusted_proxies` (comma-separated; set it empty to trust no one) |
 | `ANCHOR_LFS_MAX_UPLOAD_SIZE` | `options.max_upload_size` |
 | `ANCHOR_LFS_SIGNING_KEY` | `options.signing_key` |
 | `ANCHOR_LFS_STORAGE_BACKEND` | `storage.backend` |

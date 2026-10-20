@@ -150,7 +150,7 @@ The disk is full or has insufficient space. Free up disk space or switch to S3 s
 
 A client IP has made more than `rate_limit_tokens` batch or lock requests in the current window. The response includes a `Retry-After` header giving the seconds until the window ends, and Git LFS clients wait that long before retrying. Object downloads and uploads are not rate limited.
 
-Many users behind one NAT or proxy share a single IP and budget. To allow more requests, raise the token count rather than lengthening the window, since a longer window means a longer wait once the budget runs out:
+Many users behind one NAT or proxy share a single IP and budget. If every request is logged with your reverse proxy's address, the proxy is not in `trusted_proxies` or your clients' addresses are; see [Reverse Proxy](Reverse-Proxy#trusted-proxies). To allow more requests, raise the token count rather than lengthening the window, since a longer window means a longer wait once the budget runs out:
 
 ```toml
 [options]

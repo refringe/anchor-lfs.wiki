@@ -52,7 +52,7 @@ rate_limit_window = "1m"
 ### Behaviour
 
 - **Per-IP**: Each client IP gets its own budget
-- **Real IP detection**: Uses the [`realclientip-go`](https://github.com/realclientip/realclientip-go) library to extract the real client IP from reverse proxy headers
+- **Real IP detection**: The client IP is taken from `X-Forwarded-For` only when the request comes from a peer in `trusted_proxies` (loopback and private ranges by default), using the rightmost address that is not itself a trusted proxy. Otherwise it is the connecting address, so a directly connected client cannot pick its own IP. See [Reverse Proxy](Reverse-Proxy#trusted-proxies).
 - **Fixed window**: Each IP may make `rate_limit_tokens` rate-limited requests per `rate_limit_window`. The budget is restored in full when the window ends, not gradually, so keep the window short: with a `24h` window, a client that runs out waits up to a day.
 - **Rate-limited endpoints**: Batch and all lock operations
 - **Not rate-limited**: Object download, upload and verify. These need a signed, time-limited URL that only a rate-limited batch request can issue, and one batch request covers up to 1,000 objects (Git LFS sends 100 at a time).

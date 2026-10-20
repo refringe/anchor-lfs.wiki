@@ -27,7 +27,20 @@ If `base_url` is not set, the server derives URLs from request headers:
 - **`X-Forwarded-Proto`**: Must be set to `https` (or `http`)
 - **`X-Forwarded-Host`**: Must be set to the external hostname (and port, if non-standard)
 
-Your reverse proxy must set these headers. The `X-Forwarded-Host` header is validated by the server to prevent header injection attacks.
+Your reverse proxy must set these headers, and its address must be in `trusted_proxies` (see below). The `X-Forwarded-Host` header is also validated by the server to prevent header injection attacks.
+
+## Trusted Proxies
+
+The server honours `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` only when the connection comes from an address in `trusted_proxies`, and removes them from every other request. By default this is loopback and the private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), which covers a proxy on the same host, in the same Docker network, or on the LAN. A client connecting directly from a public address therefore cannot spoof the headers.
+
+The client IP used for rate limiting and logging is the rightmost `X-Forwarded-For` address that is not itself in `trusted_proxies`. With the default ranges, clients on your private network look like proxies too, so all of them share the proxy's address and rate limit. To tell them apart, list only your proxy:
+
+```toml
+[options]
+trusted_proxies = ["192.168.1.2"]
+```
+
+If a CDN or other public proxy sits in front of your own proxy, add its published ranges as well. If nothing proxies the server, set `trusted_proxies = []`.
 
 ## Timeout Considerations
 
@@ -244,7 +257,7 @@ volumes:
 When running behind a reverse proxy:
 
 1. **Restrict direct access**: Bind Anchor LFS to `127.0.0.1:5420` (or use Docker networking) so it's only accessible through the proxy
-2. **Trust forwarded headers**: Only set `X-Forwarded-*` headers from your trusted proxy. The server validates `X-Forwarded-Host` to prevent injection, but it's best to strip any client-supplied forwarded headers at the proxy level
+2. **Trust forwarded headers**: Set `trusted_proxies` to your proxy's address so no other peer can supply `X-Forwarded-*` headers, and have the proxy overwrite any client-supplied ones
 3. **Use `base_url`**: Setting `base_url` is more reliable than depending on forwarded headers and eliminates header-based attack surface entirely
 
 ## Next Steps
