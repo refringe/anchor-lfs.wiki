@@ -98,10 +98,20 @@ auth_cache_ttl = "60s"
 - **Default TTL**: 60 seconds
 - Cache entries are keyed by a hash of the token, endpoint, and operation
 - A background goroutine periodically sweeps expired entries
-- **Transient failures** (e.g., network errors) are not cached
+- Denials are cached, including a token that GitHub reports cannot see the repository (`403` or `404`)
+- Invalid tokens (`401`), GitHub rate limits and **transient failures** (e.g., network errors or GitHub outages) are not cached
 - Set to `"0s"` to disable caching entirely
 
 When caching is enabled, permission changes on GitHub may take up to `auth_cache_ttl` to take effect on the LFS server.
+
+### How GitHub Responses Map to Client Errors
+
+| GitHub API response | Anchor LFS response |
+|---------------------|---------------------|
+| `401` (bad or expired token) | `401` and the client asks for credentials again |
+| `403` or `404` (token cannot see the repository, or is not authorised for the organisation's SAML SSO) | `403` "insufficient permissions" |
+| Rate limit (`403` with `X-RateLimit-Remaining: 0`, a secondary rate limit, or `429`) | `429` with `Retry-After` (at most one hour); Git LFS waits and retries |
+| `5xx` or no response | `502` "authentication service unavailable" |
 
 ## How Git LFS Sends Credentials
 

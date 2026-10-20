@@ -378,8 +378,9 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 | `409` | Conflict (lock already exists) |
 | `413` | Payload too large (exceeds `max_upload_size`) |
 | `422` | Unprocessable entity (size mismatch on verify) |
-| `429` | Too many requests (rate limit exceeded, includes `Retry-After` header) |
+| `429` | Too many requests (rate limit exceeded, or GitHub rate limiting the token; includes `Retry-After` header) |
 | `500` | Internal server error |
+| `502` | Bad gateway (the GitHub API could not be reached to authenticate the request) |
 | `507` | Insufficient storage (disk full) |
 
 ## Request Limits

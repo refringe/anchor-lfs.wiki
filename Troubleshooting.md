@@ -75,10 +75,20 @@ When using S3 storage, both `s3_bucket` and `s3_region` are required.
 - Check that the PAT has the required repository permissions
 - For private endpoints, both downloads and uploads require authentication
 
-### 403 Forbidden on Upload
+### 403 Forbidden ("insufficient permissions")
 
-- The GitHub PAT needs **push** (write) permission on the repository
-- Verify the `url` field in the endpoint matches the GitHub repository the token has access to
+- Uploads need a GitHub PAT with **push** (write) permission on the repository; downloads from a private endpoint need **pull** (read)
+- A token that cannot see the repository at all gets this error too. Check the endpoint's `url` names the right repository and the token has been granted access to it (fine-grained tokens list their repositories explicitly)
+- If the organisation uses SAML single sign-on, authorise the token for the organisation in your GitHub token settings
+- Denials are cached for `auth_cache_ttl`, so a permission fix can take that long to apply
+
+### 429 "authentication service rate limit exceeded"
+
+GitHub is rate limiting the token used to authenticate. Git LFS waits for the `Retry-After` period and retries. Lower the API traffic by keeping `auth_cache_ttl` enabled.
+
+### 502 "authentication service unavailable"
+
+The server could not get an answer from the GitHub API (network failure, DNS, firewall, or a GitHub outage). The server log has the underlying error at `warn` level.
 
 ### Authentication Works Intermittently
 
