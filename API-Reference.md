@@ -50,6 +50,20 @@ Returns version information. Not rate limited.
 }
 ```
 
+### Unknown Paths
+
+Any request, whatever its method, to a path that is not one of the routes on this page returns `404 Not Found` with a Git LFS error body (`application/vnd.git-lfs+json`):
+
+```json
+{
+  "message": "no Git LFS endpoint at this path",
+  "request_id": "a1b2c3d4e5f60718",
+  "documentation_url": "https://github.com/refringe/anchor-lfs/wiki"
+}
+```
+
+This includes requests to a configured endpoint path with the wrong method. Git LFS clients report it as `batch response: no Git LFS endpoint at this path`, and treat a 404 from `{prefix}/locks/verify` as a server without locking support.
+
 ## Batch API
 
 ### Transfer Negotiation

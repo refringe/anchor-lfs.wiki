@@ -103,6 +103,16 @@ The server could not get an answer from the GitHub API (network failure, DNS, fi
 
 ## Transfer Issues
 
+### "no Git LFS endpoint at this path"
+
+The client's LFS URL does not match any configured `endpoint`. Check the URL the client is using:
+
+```bash
+git lfs env | grep Endpoint
+```
+
+It must be the server address followed by the endpoint path exactly, for example `https://lfs.example.com/org/repo`. Without an explicit `lfs.url`, Git LFS derives one from the Git remote (such as `https://github.com/org/repo.git/info/lfs`), which is not an Anchor LFS endpoint. See [Git LFS Client Setup](Git-LFS-Client-Setup).
+
 ### Uploads Fail with "hash mismatch"
 
 The uploaded file's SHA-256 hash doesn't match the declared OID. With presigned S3 uploads, the storage provider reports this itself as `BadDigest`. This usually indicates:
@@ -197,7 +207,7 @@ If clients can't access presigned URLs:
 ### "base_url is not set" Warning
 
 > [!WARNING]
-> **Always set `base_url` in production.** Without it, the server relies on `X-Forwarded-*` headers to construct transfer URLs, increasing the attack surface. A misconfigured or missing reverse proxy could allow clients to influence the generated URLs. See [[Security]] for details.
+> **Always set `base_url` in production.** Without it, the server relies on `X-Forwarded-*` headers to construct transfer URLs, increasing the attack surface. Only peers in `trusted_proxies` can set those headers, but a misconfigured proxy or a client on a trusted network could still influence the generated URLs. See [[Security]] for details.
 
 Set `base_url` in your configuration for production deployments:
 
@@ -206,7 +216,7 @@ Set `base_url` in your configuration for production deployments:
 base_url = "https://lfs.example.com"
 ```
 
-Without it, the server derives URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` headers, which must be set by your reverse proxy.
+Without it, the server derives URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` headers, which must be set by a reverse proxy listed in `trusted_proxies`.
 
 ### Incorrect URLs in Batch Responses
 

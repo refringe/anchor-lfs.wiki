@@ -5,7 +5,7 @@ Running Anchor LFS behind a reverse proxy is recommended for production deployme
 ## Important: Base URL Configuration
 
 > [!WARNING]
-> **Always set `base_url` in production.** Without an explicit `base_url`, the server derives transfer URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers. A misconfigured or missing reverse proxy could allow clients to influence the generated URLs, potentially redirecting LFS transfers to a malicious server. Setting `base_url` explicitly eliminates this attack surface entirely.
+> **Always set `base_url` in production.** Without an explicit `base_url`, the server derives transfer URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers. Only peers in `trusted_proxies` can set those headers, but a misconfigured proxy, or a client on a trusted network, could still influence the generated URLs and redirect LFS transfers to a malicious server. Setting `base_url` explicitly eliminates this attack surface entirely.
 
 For production use behind a reverse proxy, you have two options for ensuring correct URL generation:
 
