@@ -164,6 +164,7 @@ All global options and storage settings can be overridden with environment varia
 
 The server validates the entire configuration at startup and exits with a clear error message if any issues are found. Validation checks include:
 
+- Every key and section must be one the server recognises, so a misspelled name stops startup instead of being ignored
 - At least one endpoint must be configured
 - Endpoint paths must start with `/` and be clean: no trailing slash, empty segments, or dot segments
 - Endpoint paths must be unique and not use reserved paths (e.g., `/health`)

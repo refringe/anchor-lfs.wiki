@@ -12,6 +12,10 @@ The server can't find or parse the config file.
 - Check for TOML syntax errors (mismatched quotes, missing brackets)
 - Run the server from the directory containing `config.toml`
 
+### "unrecognised keys ..."
+
+The config file contains a key or section the server does not know, usually a typo such as `[option]` for `[options]` or `visibilty` for `visibility`. The error lists each one by its full name (for example `options.data_dir` or `endpoints.visibilty`). Correct the spelling against `config.toml.example` or the [[Configuration]] reference, or remove keys left over from an older version.
+
 ### "no endpoints configured"
 
 At least one `[[endpoints]]` block is required in the configuration file.
