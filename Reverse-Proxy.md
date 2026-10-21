@@ -42,6 +42,8 @@ trusted_proxies = ["192.168.1.2"]
 
 If a CDN or other public proxy sits in front of your own proxy, add its published ranges as well. If nothing proxies the server, set `trusted_proxies = []`.
 
+A trusted proxy can also send `X-Request-ID`, and the server then uses that ID in its response header and log lines instead of generating one, so a request can be followed through both logs. The ID must be 1 to 128 letters, digits, dots, underscores or hyphens; anything else is replaced. With Nginx, add `proxy_set_header X-Request-ID $request_id;` to the `location` block and include `$request_id` in the Nginx log format. Like the forwarded headers, `X-Request-ID` is removed from requests that do not come from a trusted proxy.
+
 ## Timeout Considerations
 
 Anchor LFS intentionally omits fixed read/write timeouts to support large file transfers. Configure your reverse proxy accordingly:

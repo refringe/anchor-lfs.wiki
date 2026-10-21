@@ -268,7 +268,13 @@ This switches from JSON to human-readable lines and adds debug entries, such as 
 
 ### Request Correlation
 
-All LFS responses include an `X-Request-ID` header. Use this to correlate client requests with server log entries.
+Every response includes an `X-Request-ID` header, and error responses repeat it as `request_id` in the JSON body. The same value appears as `request_id` on every server log line for that request: the access log entry and anything else logged while handling it. To find them, search the log for the ID:
+
+```bash
+docker compose logs anchor-lfs | grep a1b2c3d4e5f60718
+```
+
+Git LFS prints the response headers when run with `GIT_TRACE=1 GIT_CURL_VERBOSE=1`. A batch request and the transfers it hands out are separate requests, so each has its own ID. If your reverse proxy sends its own request ID, the server uses that instead; see [Reverse Proxy](Reverse-Proxy#trusted-proxies).
 
 ### Check Server Health
 

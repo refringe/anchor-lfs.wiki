@@ -376,7 +376,7 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 
 | Header | Description |
 |--------|-------------|
-| `X-Request-ID` | Unique request identifier for log correlation |
+| `X-Request-ID` | Request identifier, also logged as `request_id` on the server's log lines for the request. Sent on every response. A trusted proxy's own `X-Request-ID` is reused. |
 | `Content-Type` | `application/vnd.git-lfs+json` for LFS responses |
 
 ## HTTP Status Codes
