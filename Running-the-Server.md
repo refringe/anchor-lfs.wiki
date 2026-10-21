@@ -103,13 +103,37 @@ sudo journalctl -u anchor-lfs -f
 
 See the [[Docker]] page for Docker and Docker Compose deployment.
 
-## Health Check
+## Health and Readiness
 
-Verify the server is running:
+`GET /health` answers `200` whenever the process is running:
 
 ```bash
 curl http://localhost:5420/health
 # {"status":"ok","version":"v1.0.0"}
+```
+
+`GET /ready` also checks that the data directory accepts new files and that the storage backend is reachable (for S3, that the bucket exists and the credentials and region can reach it). It answers `200` when both pass, or `503` naming the failed check (`data_directory` or `storage`), with the cause in the server log. Results are cached for 5 seconds.
+
+```bash
+curl http://localhost:5420/ready
+# {"status":"ready"}
+```
+
+The same checks run once at startup, so a missing bucket or wrong credentials stop the server with a `checking storage` error instead of failing the first request.
+
+`anchor-lfs healthcheck` calls `/ready` on the configured listen address over loopback and exits `0` when the server is ready or `1` otherwise. It reads the same config file and environment variables as the server, and the Docker image uses it as its `HEALTHCHECK`.
+
+For Kubernetes, use `/health` as the liveness probe and `/ready` as the readiness probe:
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 5420
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 5420
 ```
 
 ## Logging
@@ -117,10 +141,10 @@ curl http://localhost:5420/health
 By default, Anchor LFS writes JSON logs to stderr at `info` level, with one line per request:
 
 ```json
-{"level":"info","method":"POST","path":"/org/repo/objects/batch","status":200,"duration":0.078,"bytes":54,"ip":"203.0.113.7","time":"2026-10-20T21:27:41-04:00","message":"request"}
+{"level":"info","request_id":"a1b2c3d4e5f60718","method":"POST","path":"/org/repo/objects/batch","status":200,"duration":0.078,"bytes":54,"ip":"203.0.113.7","time":"2026-10-20T21:27:41-04:00","message":"request"}
 ```
 
-Requests that fail with a client error (4xx) are logged at `warn` and server errors (5xx) at `error`, so a `log_level = "warn"` setting keeps only failures. Successful `/health` checks are logged at `debug`, so health probes do not fill the log.
+Requests that fail with a client error (4xx) are logged at `warn` and server errors (5xx) at `error`, so a `log_level = "warn"` setting keeps only failures. Successful `/health` and `/ready` checks are logged at `debug`, so health probes do not fill the log.
 
 Three `[options]` settings control logging:
 

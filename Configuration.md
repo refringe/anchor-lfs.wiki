@@ -43,7 +43,7 @@ log_level = "info"
 | `data_directory` | string | `./data` | Path where local objects, lock state, and the signing key are stored. |
 | `log_format` | string | `json` | Log output format: `json` writes one JSON object per line to stderr, for log collectors; `console` writes human-readable lines, coloured only when stderr is a terminal. |
 | `log_level` | string | `info` | Lowest level logged: `debug`, `info`, `warn` or `error`. |
-| `access_log` | bool | `true` | Log every request with its method, path, status, duration, bytes sent and client IP. Requests are logged at `info`, client errors (4xx) at `warn`, server errors (5xx) at `error`, and successful `/health` checks at `debug`. |
+| `access_log` | bool | `true` | Log every request with its method, path, status, duration, bytes sent and client IP. Requests are logged at `info`, client errors (4xx) at `warn`, server errors (5xx) at `error`, and successful `/health` and `/ready` checks at `debug`. |
 | `additional_logging` | bool | `false` | Deprecated: `true` is the same as `log_format = "console"` and `log_level = "debug"`, unless those are set, and logs a warning at startup. |
 | `base_url` | string | _(derived from headers)_ | External base URL for transfer action hrefs (e.g., `https://lfs.example.com`). **Recommended for production.** If omitted, URLs are derived from the `Host` header, or from `X-Forwarded-Proto` and `X-Forwarded-Host` when a trusted proxy sends them. |
 | `trusted_proxies` | list of IPs or CIDR ranges | loopback and private ranges | Peers allowed to set `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`. These headers are removed from requests sent by any other peer, so a client connecting directly cannot choose its rate-limit IP or the generated URLs. Set `[]` to trust no one. See [Reverse Proxy](Reverse-Proxy#trusted-proxies). |
@@ -92,7 +92,7 @@ authentication = "github"
 |-------|----------|-------------|
 | `name` | Yes | A human-readable name for the endpoint (used in logs). |
 | `url` | Yes | The GitHub repository URL (e.g., `https://github.com/org/repo`). Must contain exactly `org/repo` in the path. |
-| `endpoint` | Yes | The URL path prefix where this endpoint is served (e.g., `/org/repo`). Must start with `/` and have no trailing slash, empty segments (`//`), or dot segments (`.`, `..`). Must be unique across all endpoints, including its storage directory name (the path without its leading slash, with `/` replaced by `_`, compared ignoring case). Cannot use reserved paths like `/health`. |
+| `endpoint` | Yes | The URL path prefix where this endpoint is served (e.g., `/org/repo`). Must start with `/` and have no trailing slash, empty segments (`//`), or dot segments (`.`, `..`). Must be unique across all endpoints, including its storage directory name (the path without its leading slash, with `/` replaced by `_`, compared ignoring case). Cannot use the reserved paths `/health` and `/ready`. |
 | `visibility` | Yes | `"public"` or `"private"`. Public endpoints allow anonymous downloads; private endpoints require authentication for all operations. |
 | `authentication` | Yes | `"github"` or `"none"`. See [[Authentication]] for details. |
 | `github_api_url` | No | GitHub Enterprise API URL (e.g., `https://github.example.com/api/v3/`). Required when the repository URL is not on `github.com`. |
@@ -181,7 +181,7 @@ The server validates the entire configuration at startup. If anything is wrong, 
 - `trusted_proxies` entries must be IP addresses or CIDR ranges
 - At least one endpoint must be configured
 - Endpoint paths must start with `/` and be clean: no trailing slash, empty segments, or dot segments
-- Endpoint paths must be unique and not use reserved paths (e.g., `/health`)
+- Endpoint paths must be unique and not use the reserved paths `/health` and `/ready`
 - Endpoint paths must map to unique storage directories: `/org/repo` and `/org_repo` both map to `org_repo`, and `/Org/Repo` collides with `/org/repo` because names are compared ignoring case
 - Endpoint paths must not contain unsafe characters for storage directories
 - Authentication must be `"github"` or `"none"`

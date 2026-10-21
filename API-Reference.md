@@ -23,7 +23,7 @@ The server validates media types strictly and rejects requests with incorrect co
 GET /health
 ```
 
-Returns server status and version. Not rate limited.
+Returns `200` with the server version whenever the process is running; use it as a liveness check. Not rate limited.
 
 **Response:**
 
@@ -31,6 +31,31 @@ Returns server status and version. Not rate limited.
 {
   "status": "ok",
   "version": "v1.0.0"
+}
+```
+
+### Readiness Check
+
+```
+GET /ready
+```
+
+Checks that the data directory accepts new files and that the storage backend is reachable (for S3, a `HeadBucket` request). Results are cached for 5 seconds. Not rate limited.
+
+**Response (`200 OK`):**
+
+```json
+{
+  "status": "ready"
+}
+```
+
+**Response (`503 Service Unavailable`):** `failed` names the check that failed, `data_directory` or `storage`. The cause is written to the server log, not the response.
+
+```json
+{
+  "status": "not ready",
+  "failed": "storage"
 }
 ```
 

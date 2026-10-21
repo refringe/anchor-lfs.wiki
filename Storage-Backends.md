@@ -84,6 +84,12 @@ s3_region = "us-east-1"
 | `s3_presigned_urls` | `true` | Generate presigned URLs for direct client-to-S3 transfers. When disabled, the server proxies all transfers. |
 | `s3_force_path_style` | `false` | Use path-style addressing (`s3.amazonaws.com/bucket`) instead of virtual-hosted-style (`bucket.s3.amazonaws.com`). Required by some S3-compatible services. |
 
+### Startup Check and Permissions
+
+At startup, and behind `GET /ready`, the server sends a `HeadBucket` request to confirm the bucket exists and the credentials and region can reach it. A wrong bucket name, region, endpoint or key stops the server with a `checking storage` error.
+
+The credentials need `s3:ListBucket` on the bucket, and `s3:GetObject`, `s3:PutObject` and `s3:AbortMultipartUpload` on its objects.
+
 ### S3 Object Layout
 
 Objects use the same two-level sharding as local storage, prefixed with the configured `s3_prefix`:

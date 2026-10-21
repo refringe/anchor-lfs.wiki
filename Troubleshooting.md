@@ -52,7 +52,7 @@ Two endpoints map to the same storage directory, so they would share objects and
 
 ### "path is reserved"
 
-The endpoint path conflicts with a reserved server path (e.g., `/health`). Choose a different path.
+The endpoint path conflicts with a reserved server path (`/health` or `/ready`). Choose a different path.
 
 ### "URL is not a github.com URL; set github_api_url for GitHub Enterprise"
 
@@ -204,9 +204,21 @@ rate_limit_window = "1m"
 - Check that credentials are valid (either explicit or via the AWS credential chain)
 - For custom endpoints, ensure `s3_endpoint` is a valid URL
 
+### "checking storage" at Startup
+
+The server checks storage before it starts listening. For S3 it sends a `HeadBucket` request, and the error includes the S3 response:
+
+- `404` or `NotFound`: the bucket does not exist, or `s3_bucket` is misspelled
+- `403` or `Forbidden`: the credentials are wrong, or lack `s3:ListBucket` on the bucket
+- `301` or a region error: `s3_region` does not match the bucket's region
+- `context deadline exceeded` or `connection refused`: `s3_endpoint` is wrong or unreachable
+
+For local storage, the error means the data directory does not accept new files; see "data directory ... is not writable" above.
+
 ### Access Denied on S3 Operations
 
-- Verify the IAM user/role has `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, and `s3:HeadObject` permissions on the bucket
+- Grant `s3:ListBucket` on the bucket (`arn:aws:s3:::my-lfs-bucket`). The startup and readiness checks use it, and without it S3 answers `403` instead of `404` for a missing object.
+- Grant `s3:GetObject`, `s3:PutObject` and `s3:AbortMultipartUpload` on its objects (`arn:aws:s3:::my-lfs-bucket/*`)
 - Check the bucket policy allows access from the server
 - For presigned URLs, the client needs direct network access to the S3 endpoint
 
@@ -278,15 +290,16 @@ Git LFS prints the response headers when run with `GIT_TRACE=1 GIT_CURL_VERBOSE=
 
 ### Check Server Health
 
+`/health` shows the process is running; `/ready` also checks the data directory and storage:
+
 ```bash
 curl http://localhost:5420/health
+# {"status":"ok","version":"v1.0.0"}
+curl http://localhost:5420/ready
+# {"status":"ready"}
 ```
 
-Expected response:
-
-```json
-{"status":"ok","version":"v1.0.0"}
-```
+If `/ready` answers `503`, its `failed` field names the check (`data_directory` or `storage`), and the server log has a `readiness check failed` warning with the cause. In Docker, `docker inspect --format '{{json .State.Health}}' <container>` shows the latest health check output.
 
 ## File Locking Issues
 

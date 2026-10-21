@@ -42,6 +42,7 @@ services:
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
 - The container runs as a non-root `anchor` user (uid 100, gid 101)
 - The container automatically restarts unless explicitly stopped
+- The image has a `HEALTHCHECK` that runs `anchor-lfs healthcheck` every 30 seconds, so `docker ps` shows `healthy` once the data directory and storage pass the [readiness check](Running-the-Server#health-and-readiness), and `unhealthy` if either stops working
 
 ### Data Directory Ownership on Linux
 
@@ -126,7 +127,7 @@ See the [[Reverse Proxy]] page for examples of running Anchor LFS behind Nginx o
 The Dockerfile uses a two-stage build:
 
 1. **Build stage** (`golang:1.27-alpine`): Downloads dependencies, compiles a static binary with `CGO_ENABLED=0`
-2. **Runtime stage** (`alpine:3.24`): Minimal image with just the binary, running as a non-root `anchor` user
+2. **Runtime stage** (`alpine:3.24`): Minimal image with just the binary, running as a non-root `anchor` user, with a `HEALTHCHECK` of `./anchor-lfs healthcheck` (30 s interval, 15 s timeout, 30 s start period, 3 retries)
 
 The final image is small and contains only the compiled binary and the Alpine base.
 
