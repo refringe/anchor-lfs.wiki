@@ -12,6 +12,8 @@ The server can't find or parse the config file.
 - Check for TOML syntax errors (mismatched quotes, missing brackets)
 - Run the server from the directory containing `config.toml`
 
+When the file loads but its settings are invalid, the log entry's `errors` field lists every problem found. Fix them all before restarting; the entries below explain each message.
+
 ### "unrecognised keys ..."
 
 The config file contains a key or section the server does not know, usually a typo such as `[option]` for `[options]` or `visibilty` for `visibility`. The error lists each one by its full name (for example `options.data_dir` or `endpoints.visibilty`). Correct the spelling against `config.toml.example` or the [[Configuration]] reference, or remove keys left over from an older version.
@@ -20,9 +22,17 @@ The config file contains a key or section the server does not know, usually a ty
 
 At least one `[[endpoints]]` block is required in the configuration file.
 
-### "endpoint missing name" / "missing endpoint path"
+### "ANCHOR_LFS_... must be ..."
 
-Every endpoint must have both `name` and `endpoint` fields set.
+An environment variable override has a value the server cannot use. `ANCHOR_LFS_MAX_UPLOAD_SIZE` takes a positive number of bytes (`1073741824`, not `1G`), and `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` take `true` or `false`. Correct or unset the variable.
+
+### "missing name" / "missing endpoint path"
+
+Every endpoint must have both `name` and `endpoint` fields set. An endpoint without a name is identified by its position in the file, such as `endpoint #2`.
+
+### "missing visibility" / "missing authentication"
+
+Every endpoint must set `visibility` (`"public"` or `"private"`) and `authentication` (`"github"` or `"none"`).
 
 ### "path ... must start with "/""
 

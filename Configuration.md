@@ -160,11 +160,16 @@ All global options and storage settings can be overridden with environment varia
 
 **Note:** Endpoint configuration (`[[endpoints]]`) cannot be overridden via environment variables. Endpoints must be defined in the config file.
 
+An override with a value the server cannot use, such as `ANCHOR_LFS_MAX_UPLOAD_SIZE=1G` or `ANCHOR_LFS_S3_PRESIGNED_URLS=yes`, stops startup with an error naming the variable and its value. It is never ignored.
+
 ## Validation
 
-The server validates the entire configuration at startup and exits with a clear error message if any issues are found. Validation checks include:
+The server validates the entire configuration at startup. If anything is wrong, it exits and lists every problem it found in the log entry's `errors` field, so one restart shows them all. TOML syntax errors and unrecognised keys are reported first, on their own, because they cause misleading follow-on errors. Validation checks include:
 
 - Every key and section must be one the server recognises, so a misspelled name stops startup instead of being ignored
+- Environment variable overrides must be usable: `ANCHOR_LFS_MAX_UPLOAD_SIZE` a positive number of bytes, `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` `true` or `false`
+- `max_upload_size` must be positive
+- `trusted_proxies` entries must be IP addresses or CIDR ranges
 - At least one endpoint must be configured
 - Endpoint paths must start with `/` and be clean: no trailing slash, empty segments, or dot segments
 - Endpoint paths must be unique and not use reserved paths (e.g., `/health`)
@@ -172,6 +177,7 @@ The server validates the entire configuration at startup and exits with a clear 
 - Endpoint paths must not contain unsafe characters for storage directories
 - Authentication must be `"github"` or `"none"`
 - Visibility must be `"public"` or `"private"`
+- Private endpoints require authentication `"github"`
 - `github_api_url` can only be set when authentication is `"github"`
 - GitHub-authenticated endpoints must have a valid repository URL with `org/repo` format
 - Non-`github.com` repository URLs require `github_api_url` to be set
