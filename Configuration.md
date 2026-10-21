@@ -28,6 +28,7 @@ log_level = "info"
 #base_url = "https://lfs.example.com"
 #trusted_proxies = ["127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
 #max_upload_size = 5368709120
+#upload_idle_timeout = "60s"
 #rate_limit_tokens = 600
 #rate_limit_window = "1m"
 #auth_cache_ttl = "60s"
@@ -49,6 +50,7 @@ log_level = "info"
 | `base_url` | string | _(derived from headers)_ | External base URL for transfer action hrefs (e.g., `https://lfs.example.com`). **Recommended for production.** If omitted, URLs are derived from the `Host` header, or from `X-Forwarded-Proto` and `X-Forwarded-Host` when a trusted proxy sends them. |
 | `trusted_proxies` | list of IPs or CIDR ranges | loopback and private ranges | Peers allowed to set `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`. These headers are removed from requests sent by any other peer, so a client connecting directly cannot choose its rate-limit IP or the generated URLs. Set `[]` to trust no one. See [Reverse Proxy](Reverse-Proxy#trusted-proxies). |
 | `max_upload_size` | int64 | `5368709120` (5 GiB) | Maximum allowed upload size in bytes. Uploads exceeding this are rejected during batch negotiation. |
+| `upload_idle_timeout` | duration | `60s` | How long an upload may go without receiving any data before it is abandoned with `408 Request Timeout`. Uploads can take as long as they need while data keeps arriving. Set to `0s` to wait indefinitely. |
 | `rate_limit_tokens` | uint64 | `600` | Batch and lock requests each client IP may make per `rate_limit_window`. Object transfers are not counted. |
 | `rate_limit_window` | duration | `1m` | Length of the fixed rate limit window. The full budget is restored when each window ends, and a limited client waits until then. Uses Go duration syntax (e.g., `30s`, `1m`, `1h`). |
 | `auth_cache_ttl` | duration | `60s` | How long GitHub authentication results are cached. Set to `0s` to disable caching entirely. |
@@ -151,6 +153,7 @@ All global options and storage settings can be overridden with environment varia
 | `ANCHOR_LFS_BASE_URL` | `options.base_url` |
 | `ANCHOR_LFS_TRUSTED_PROXIES` | `options.trusted_proxies` (comma-separated; set it empty to trust no one) |
 | `ANCHOR_LFS_MAX_UPLOAD_SIZE` | `options.max_upload_size` |
+| `ANCHOR_LFS_UPLOAD_IDLE_TIMEOUT` | `options.upload_idle_timeout` |
 | `ANCHOR_LFS_SIGNING_KEY` | `options.signing_key` |
 | `ANCHOR_LFS_SHUTDOWN_TIMEOUT` | `options.shutdown_timeout` |
 | `ANCHOR_LFS_STORAGE_BACKEND` | `storage.backend` |
@@ -196,7 +199,7 @@ The server validates the entire configuration at startup. If anything is wrong, 
 - S3 backend requires `s3_bucket` and `s3_region`
 - `base_url`, `s3_endpoint`, and `github_api_url` must be valid URLs when set
 - `signing_key` must be valid hex and at least 32 bytes
-- Duration values (`rate_limit_window`, `auth_cache_ttl`, `url_expiry`, `shutdown_timeout`) must be valid Go durations and positive, except that `auth_cache_ttl` may be `0s`
+- Duration values (`rate_limit_window`, `auth_cache_ttl`, `url_expiry`, `shutdown_timeout`, `upload_idle_timeout`) must be valid Go durations and positive, except that `auth_cache_ttl` and `upload_idle_timeout` may be `0s`
 
 ## Next Steps
 

@@ -102,13 +102,15 @@ LFS endpoints strictly validate `Content-Type` and `Accept` headers, rejecting r
 ```
 ReadHeaderTimeout: 10 seconds
 IdleTimeout:       120 seconds
+Upload idle:       60 seconds without data (upload_idle_timeout)
 ReadTimeout:       (none; supports large transfers)
 WriteTimeout:      (none; supports large transfers)
 ```
 
 - **ReadHeaderTimeout** protects against slowloris attacks during the header phase
 - **IdleTimeout** closes idle keep-alive connections after 2 minutes
-- Read and write timeouts are intentionally omitted to support large file transfers without killing legitimate connections
+- **upload_idle_timeout** abandons an upload with `408 Request Timeout` when its client sends no data for 60 seconds (configurable), so a client trickling bytes cannot hold a connection and a temporary file open indefinitely
+- Total read and write timeouts are intentionally omitted to support large file transfers without killing legitimate connections
 
 ### Streaming
 
