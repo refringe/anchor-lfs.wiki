@@ -260,10 +260,11 @@ proxy_buffering off;
 
 ```toml
 [options]
-additional_logging = true
+log_format = "console"
+log_level = "debug"
 ```
 
-This switches from JSON logging to human-readable console output at debug level, showing all request details.
+This switches from JSON to human-readable lines and adds debug entries, such as successful health checks. Every request is already logged at the default `info` level unless `access_log = false`; failed requests appear at `warn` (4xx) or `error` (5xx). The environment variables `ANCHOR_LFS_LOG_FORMAT` and `ANCHOR_LFS_LOG_LEVEL` do the same without editing the file.
 
 ### Request Correlation
 

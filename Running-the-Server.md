@@ -114,7 +114,21 @@ curl http://localhost:5420/health
 
 ## Logging
 
-By default, Anchor LFS logs JSON-formatted messages to stderr. To enable human-readable console output with debug-level verbosity, set `additional_logging = true` in the `[options]` block of your configuration file, or view the [[Configuration]] page for details.
+By default, Anchor LFS writes JSON logs to stderr at `info` level, with one line per request:
+
+```json
+{"level":"info","method":"POST","path":"/org/repo/objects/batch","status":200,"duration":0.078,"bytes":54,"ip":"203.0.113.7","time":"2026-10-20T21:27:41-04:00","message":"request"}
+```
+
+Requests that fail with a client error (4xx) are logged at `warn` and server errors (5xx) at `error`, so a `log_level = "warn"` setting keeps only failures. Successful `/health` checks are logged at `debug`, so health probes do not fill the log.
+
+Three `[options]` settings control logging:
+
+- `log_format = "console"` writes human-readable lines instead of JSON (coloured only when stderr is a terminal)
+- `log_level` sets the lowest level logged: `debug`, `info`, `warn` or `error`
+- `access_log = false` turns off the per-request lines
+
+See the [[Configuration]] page for details and the matching environment variables.
 
 ## Next Steps
 

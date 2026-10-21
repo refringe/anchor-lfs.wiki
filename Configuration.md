@@ -22,7 +22,9 @@ The config file has three sections:
 [options]
 listen_address = ":5420"
 data_directory = "./data"
-additional_logging = false
+log_format = "json"
+log_level = "info"
+#access_log = true
 #base_url = "https://lfs.example.com"
 #trusted_proxies = ["127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
 #max_upload_size = 5368709120
@@ -39,7 +41,10 @@ additional_logging = false
 |--------|------|---------|-------------|
 | `listen_address` | string | `:5420` | Address and port the server binds to. Use `:5420` to listen on all interfaces, or `127.0.0.1:5420` to restrict to localhost. |
 | `data_directory` | string | `./data` | Path where local objects, lock state, and the signing key are stored. |
-| `additional_logging` | bool | `false` | Enable human-readable console logging at debug level. When `false`, logs are JSON-formatted to stderr. |
+| `log_format` | string | `json` | Log output format: `json` writes one JSON object per line to stderr, for log collectors; `console` writes human-readable lines, coloured only when stderr is a terminal. |
+| `log_level` | string | `info` | Lowest level logged: `debug`, `info`, `warn` or `error`. |
+| `access_log` | bool | `true` | Log every request with its method, path, status, duration, bytes sent and client IP. Requests are logged at `info`, client errors (4xx) at `warn`, server errors (5xx) at `error`, and successful `/health` checks at `debug`. |
+| `additional_logging` | bool | `false` | Deprecated: `true` is the same as `log_format = "console"` and `log_level = "debug"`, unless those are set, and logs a warning at startup. |
 | `base_url` | string | _(derived from headers)_ | External base URL for transfer action hrefs (e.g., `https://lfs.example.com`). **Recommended for production.** If omitted, URLs are derived from the `Host` header, or from `X-Forwarded-Proto` and `X-Forwarded-Host` when a trusted proxy sends them. |
 | `trusted_proxies` | list of IPs or CIDR ranges | loopback and private ranges | Peers allowed to set `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`. These headers are removed from requests sent by any other peer, so a client connecting directly cannot choose its rate-limit IP or the generated URLs. Set `[]` to trust no one. See [Reverse Proxy](Reverse-Proxy#trusted-proxies). |
 | `max_upload_size` | int64 | `5368709120` (5 GiB) | Maximum allowed upload size in bytes. Uploads exceeding this are rejected during batch negotiation. |
@@ -138,6 +143,9 @@ All global options and storage settings can be overridden with environment varia
 | `ANCHOR_LFS_CONFIG` | Config file path (default: `config.toml`) |
 | `ANCHOR_LFS_LISTEN` | `options.listen_address` |
 | `ANCHOR_LFS_DATA_DIR` | `options.data_directory` |
+| `ANCHOR_LFS_LOG_FORMAT` | `options.log_format` |
+| `ANCHOR_LFS_LOG_LEVEL` | `options.log_level` |
+| `ANCHOR_LFS_ACCESS_LOG` | `options.access_log` |
 | `ANCHOR_LFS_BASE_URL` | `options.base_url` |
 | `ANCHOR_LFS_TRUSTED_PROXIES` | `options.trusted_proxies` (comma-separated; set it empty to trust no one) |
 | `ANCHOR_LFS_MAX_UPLOAD_SIZE` | `options.max_upload_size` |
@@ -167,7 +175,8 @@ An override with a value the server cannot use, such as `ANCHOR_LFS_MAX_UPLOAD_S
 The server validates the entire configuration at startup. If anything is wrong, it exits and lists every problem it found in the log entry's `errors` field, so one restart shows them all. TOML syntax errors and unrecognised keys are reported first, on their own, because they cause misleading follow-on errors. Validation checks include:
 
 - Every key and section must be one the server recognises, so a misspelled name stops startup instead of being ignored
-- Environment variable overrides must be usable: `ANCHOR_LFS_MAX_UPLOAD_SIZE` a positive number of bytes, `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` `true` or `false`
+- Environment variable overrides must be usable: `ANCHOR_LFS_MAX_UPLOAD_SIZE` a positive number of bytes; `ANCHOR_LFS_ACCESS_LOG`, `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` `true` or `false`
+- `log_format` must be `"json"` or `"console"`, and `log_level` one of `"debug"`, `"info"`, `"warn"` or `"error"`
 - `max_upload_size` must be positive
 - `trusted_proxies` entries must be IP addresses or CIDR ranges
 - At least one endpoint must be configured
