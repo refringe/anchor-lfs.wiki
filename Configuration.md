@@ -33,6 +33,7 @@ log_level = "info"
 #auth_cache_ttl = "60s"
 #signing_key = ""
 #url_expiry = "10m"
+#shutdown_timeout = "30s"
 ```
 
 ### Option Reference
@@ -53,6 +54,7 @@ log_level = "info"
 | `auth_cache_ttl` | duration | `60s` | How long GitHub authentication results are cached. Set to `0s` to disable caching entirely. |
 | `signing_key` | string (hex) | _(auto-generated)_ | HMAC signing key for transfer URLs, hex-encoded. Minimum 32 bytes (64 hex characters). If omitted, a key is auto-generated and saved to `<data_directory>/signing.key`. Generate one with: `openssl rand -hex 32` |
 | `url_expiry` | duration | `10m` | How long signed transfer URLs remain valid. Uses Go duration syntax. |
+| `shutdown_timeout` | duration | `30s` | How long a shutdown waits for in-flight requests to finish before closing their connections. Keep the stop grace period of Docker, systemd or Kubernetes longer than this; see [Graceful Shutdown](Running-the-Server#graceful-shutdown). |
 
 > [!WARNING]
 > **Always set `base_url` in production.** Without it, the server derives transfer URLs from `X-Forwarded-Proto` and `X-Forwarded-Host` request headers, which increases the attack surface. Only peers in `trusted_proxies` can set those headers, but a client on a trusted network could still influence the generated URLs. Setting `base_url` explicitly eliminates this risk entirely.
@@ -150,6 +152,7 @@ All global options and storage settings can be overridden with environment varia
 | `ANCHOR_LFS_TRUSTED_PROXIES` | `options.trusted_proxies` (comma-separated; set it empty to trust no one) |
 | `ANCHOR_LFS_MAX_UPLOAD_SIZE` | `options.max_upload_size` |
 | `ANCHOR_LFS_SIGNING_KEY` | `options.signing_key` |
+| `ANCHOR_LFS_SHUTDOWN_TIMEOUT` | `options.shutdown_timeout` |
 | `ANCHOR_LFS_STORAGE_BACKEND` | `storage.backend` |
 | `ANCHOR_LFS_S3_BUCKET` | `storage.s3_bucket` |
 | `ANCHOR_LFS_S3_REGION` | `storage.s3_region` |
@@ -193,7 +196,7 @@ The server validates the entire configuration at startup. If anything is wrong, 
 - S3 backend requires `s3_bucket` and `s3_region`
 - `base_url`, `s3_endpoint`, and `github_api_url` must be valid URLs when set
 - `signing_key` must be valid hex and at least 32 bytes
-- Duration values (`rate_limit_window`, `auth_cache_ttl`, `url_expiry`) must be valid Go durations
+- Duration values (`rate_limit_window`, `auth_cache_ttl`, `url_expiry`, `shutdown_timeout`) must be valid Go durations and positive, except that `auth_cache_ttl` may be `0s`
 
 ## Next Steps
 

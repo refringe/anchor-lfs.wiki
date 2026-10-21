@@ -37,10 +37,16 @@ ANCHOR_LFS_CONFIG=/etc/anchor-lfs/config.toml ./bin/anchor-lfs
 The server handles `SIGINT` (Ctrl+C) and `SIGTERM` gracefully. On receiving either signal it:
 
 1. Stops accepting new connections
-2. Waits up to **30 seconds** for in-flight requests to complete
+2. Waits up to `shutdown_timeout` (default **30 seconds**) for in-flight requests to complete, then closes any connections still open
 3. Closes authenticator background goroutines (cache sweepers)
 4. Zeros signing key material in memory
 5. Exits
+
+An upload still running when the timeout ends is cut off, and the Git LFS client retries it. Whatever stops the server must wait longer than `shutdown_timeout` before killing it: `stop_grace_period` in Docker Compose (Docker's default is 10 seconds), `--stop-timeout` for `docker run`, `TimeoutStopSec` for systemd and `terminationGracePeriodSeconds` for Kubernetes. The examples in this wiki use 45 seconds; raise them with `shutdown_timeout` if your clients push large files over slow links.
+
+### Temporary Files
+
+Uploads to local storage and lock changes are written to a `.tmp-*` file in the destination directory and renamed into place once complete. A server stopped mid-upload leaves that file behind, so the server deletes `.tmp-*` files under the data directory that have not been modified for an hour, at startup and then every hour, and logs how many it removed.
 
 ## Running as a Systemd Service
 
@@ -59,6 +65,8 @@ WorkingDirectory=/opt/anchor-lfs
 ExecStart=/opt/anchor-lfs/anchor-lfs
 Restart=on-failure
 RestartSec=5
+# Keep above shutdown_timeout (default 30s).
+TimeoutStopSec=45
 
 # Configuration
 Environment=ANCHOR_LFS_CONFIG=/etc/anchor-lfs/config.toml
@@ -123,17 +131,22 @@ The same checks run once at startup, so a missing bucket or wrong credentials st
 
 `anchor-lfs healthcheck` calls `/ready` on the configured listen address over loopback and exits `0` when the server is ready or `1` otherwise. It reads the same config file and environment variables as the server, and the Docker image uses it as its `HEALTHCHECK`.
 
-For Kubernetes, use `/health` as the liveness probe and `/ready` as the readiness probe:
+For Kubernetes, use `/health` as the liveness probe and `/ready` as the readiness probe, and allow time for a [graceful shutdown](#graceful-shutdown):
 
 ```yaml
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 5420
-readinessProbe:
-  httpGet:
-    path: /ready
-    port: 5420
+spec:
+  # Keep above shutdown_timeout (default 30s).
+  terminationGracePeriodSeconds: 45
+  containers:
+    - name: anchor-lfs
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 5420
+      readinessProbe:
+        httpGet:
+          path: /ready
+          port: 5420
 ```
 
 ## Logging

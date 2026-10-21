@@ -107,6 +107,7 @@ services:
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     restart: unless-stopped
+    stop_grace_period: 45s
 
   nginx:
     image: nginx:alpine
@@ -152,6 +153,7 @@ services:
       - ./data:/app/data
       - ./config.toml:/app/config.toml:ro
     restart: unless-stopped
+    stop_grace_period: 45s
 
   caddy:
     image: caddy:alpine
@@ -238,6 +240,7 @@ services:
       - "traefik.http.routers.lfs.tls.certresolver=letsencrypt"
       - "traefik.http.services.lfs.loadbalancer.server.port=5420"
     restart: unless-stopped
+    stop_grace_period: 45s
 
   traefik:
     image: traefik:v3.0

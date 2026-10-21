@@ -34,6 +34,8 @@ services:
     environment:
       - ANCHOR_LFS_LISTEN=:5420
     restart: unless-stopped
+    # Keep above shutdown_timeout (default 30s).
+    stop_grace_period: 45s
 ```
 
 ### Key Points
@@ -42,6 +44,7 @@ services:
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
 - The container runs as a non-root `anchor` user (uid 100, gid 101)
 - The container automatically restarts unless explicitly stopped
+- `stop_grace_period: 45s` gives in-flight transfers time to finish when the container stops. Docker otherwise kills it after 10 seconds; keep the value above [`shutdown_timeout`](Running-the-Server#graceful-shutdown) (default 30s)
 - The image has a `HEALTHCHECK` that runs `anchor-lfs healthcheck` every 30 seconds, so `docker ps` shows `healthy` once the data directory and storage pass the [readiness check](Running-the-Server#health-and-readiness), and `unhealthy` if either stops working
 
 ### Data Directory Ownership on Linux
@@ -84,6 +87,7 @@ docker run -d \
   -v $(pwd)/data:/app/data \
   -v $(pwd)/config.toml:/app/config.toml:ro \
   --restart unless-stopped \
+  --stop-timeout 45 \
   anchor-lfs
 ```
 
@@ -109,6 +113,7 @@ services:
       - ANCHOR_LFS_S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
       - ANCHOR_LFS_S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
     restart: unless-stopped
+    stop_grace_period: 45s
 ```
 
 Store credentials in a `.env` file alongside your `docker-compose.yml`:
