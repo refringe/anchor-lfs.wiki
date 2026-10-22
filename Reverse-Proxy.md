@@ -46,18 +46,30 @@ A trusted proxy can also send `X-Request-ID`, and the server then uses that ID i
 
 ## Timeout Considerations
 
-Anchor LFS intentionally omits fixed read/write timeouts to support large file transfers. Configure your reverse proxy accordingly:
+Anchor LFS sets no limit on how long a request may take, so a large upload or download runs for as long as data keeps flowing. It abandons an upload that sends no data for [`upload_idle_timeout`](Configuration#option-reference) (default 60 seconds) with `408`. Configure your proxy the same way: no limit on the total length of a request, and idle timeouts no shorter than `upload_idle_timeout`.
 
-- **Disable or increase proxy timeouts** for the LFS endpoint paths to avoid killing legitimate large uploads/downloads
-- **Keep timeouts for other services** as normal
+| Proxy | Settings |
+|-------|----------|
+| Nginx | `proxy_read_timeout` and `proxy_send_timeout` (the time between two reads or writes, 60 seconds by default), and `client_max_body_size 0` |
+| Caddy | None; it sets no read or write timeout by default |
+| Apache | `TimeOut` and `ProxyTimeout` (how long to wait for the next data, 60 seconds by default), and `LimitRequestBody 0` |
+| Traefik | `transport.respondingTimeouts.readTimeout` on the entry point, which limits the whole request to 60 seconds by default; set it to `0` |
+
+Keep your proxy's usual timeouts for other services.
 
 ## Nginx
 
 ### Basic Configuration
 
 ```nginx
+upstream anchor_lfs {
+    server 127.0.0.1:5420;
+    keepalive 16;
+}
+
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
+    http2 on;
     server_name lfs.example.com;
 
     ssl_certificate     /etc/ssl/certs/lfs.example.com.pem;
@@ -75,9 +87,10 @@ server {
     proxy_request_buffering off;
 
     location / {
-        proxy_pass http://127.0.0.1:5420;
+        proxy_pass http://anchor_lfs;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
         proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header X-Forwarded-Host $host;
@@ -94,6 +107,8 @@ server {
     return 301 https://$host$request_uri;
 }
 ```
+
+The `upstream` block keeps connections to Anchor LFS open between requests (`keepalive`, with `proxy_http_version 1.1` and an empty `Connection` header). HTTP/1.1 also lets Nginx stream uploads sent with chunked encoding instead of buffering them. `http2 on;` needs Nginx 1.25.1 or later; on older versions, use `listen 443 ssl http2;` instead.
 
 ### Nginx with Docker Compose
 
@@ -123,10 +138,10 @@ services:
     restart: unless-stopped
 ```
 
-Update the Nginx config to proxy to the Docker service name:
+In the `upstream` block, point at the Docker service name:
 
 ```nginx
-proxy_pass http://anchor-lfs:5420;
+server anchor-lfs:5420;
 ```
 
 ## Caddy
@@ -206,7 +221,7 @@ sudo a2enmod proxy proxy_http ssl headers
     ProxyTimeout 3600
     TimeOut 3600
 
-    # Disable response buffering
+    # Forward every request to Anchor LFS
     ProxyPass / http://127.0.0.1:5420/ nocanon
     ProxyPassReverse / http://127.0.0.1:5420/
 
@@ -243,19 +258,33 @@ services:
     stop_grace_period: 45s
 
   traefik:
-    image: traefik:v3.0
+    image: traefik:v3
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.transport.respondingtimeouts.readtimeout=0
+      - --certificatesresolvers.letsencrypt.acme.email=admin@example.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/certs/acme.json
+      - --certificatesresolvers.letsencrypt.acme.tlschallenge=true
     ports:
       - "443:443"
       - "80:80"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - traefik_certs:/certs
     restart: unless-stopped
 
 volumes:
   traefik_certs:
 ```
+
+Replace `lfs.example.com` with your hostname and `admin@example.com` with the email address for your Let's Encrypt account. Traefik obtains the certificate itself and redirects HTTP to HTTPS.
+
+The `readtimeout=0` line matters: Traefik's default read timeout of 60 seconds covers the whole request, so without it any upload that takes longer than a minute fails. Anchor LFS still abandons an upload that stops sending data (`upload_idle_timeout`).
 
 ## Security Considerations
 
