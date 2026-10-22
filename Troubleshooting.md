@@ -52,7 +52,11 @@ Two endpoints map to the same storage directory, so they would share objects and
 
 ### "path is reserved"
 
-The endpoint path conflicts with a reserved server path (`/health` or `/ready`). Choose a different path.
+The endpoint path conflicts with a reserved server path (`/health` or `/ready`), or its storage directory would be one the server already uses in the data directory (`/locks` or `/signing.key`). Choose a different path.
+
+### "path may only contain letters, digits"
+
+An endpoint path segment contains a character other than letters, digits, `.`, `_` and `-`, or the path starts with `/.`. A path that mirrors the Git remote, such as `/org/repo.git/info/lfs`, is allowed.
 
 ### "URL is not a github.com URL; set github_api_url for GitHub Enterprise"
 
