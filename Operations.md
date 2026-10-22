@@ -53,7 +53,7 @@ The configuration file and environment variables are read once, at startup. To a
 - **Docker Compose, `config.toml` changed**: `docker compose restart`
 - **Docker Compose, environment changed** (`docker-compose.yml` or `.env`): `docker compose up -d`, which recreates the container with the new environment
 
-An invalid configuration stops the server at startup with every problem logged, so check the logs (`docker compose logs` or `journalctl -u anchor-lfs`) after restarting.
+Run `anchor-lfs check` before restarting (`docker compose run --rm anchor-lfs check` with Docker Compose): it lists every problem in the new configuration and exits 1, so a mistake never takes the server down. An invalid configuration that reaches a restart stops the server at startup with every problem logged in `docker compose logs` or `journalctl -u anchor-lfs`.
 
 ## Upgrades
 

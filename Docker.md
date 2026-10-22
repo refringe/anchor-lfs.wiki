@@ -55,7 +55,7 @@ services:
 ### Key Points
 
 - **Image** is the newest [published release](#published-images); `curl http://localhost:5420/health` reports its version
-- **Config file** is mounted read-only (`:ro`) at `/app/config.toml`
+- **Config file** is mounted read-only (`:ro`) at `/app/config.toml`. Validate it with `docker compose run --rm anchor-lfs check`
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
 - The container runs as a non-root `anchor` user (uid 100, gid 101)
 - The container automatically restarts unless explicitly stopped

@@ -42,7 +42,7 @@ After building, print the embedded version info (no config file needed):
 # anchor-lfs v1.0.0 (commit abc1234, built 2026-01-01T00:00:00Z)
 ```
 
-`./bin/anchor-lfs help` lists the commands. A running server also reports its version at the root endpoint:
+`./bin/anchor-lfs help` lists the commands, and `./bin/anchor-lfs check` validates your `config.toml`. A running server also reports its version at the root endpoint:
 
 ```bash
 ./bin/anchor-lfs &

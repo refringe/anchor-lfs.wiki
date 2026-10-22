@@ -8,11 +8,11 @@ Common issues and their solutions when running Anchor LFS.
 
 The server can't find or parse the config file.
 
-- Ensure `config.toml` exists in the working directory, or set `ANCHOR_LFS_CONFIG` to the correct path
+- Ensure `config.toml` exists in the working directory, or pass its path with `--config` (or `ANCHOR_LFS_CONFIG`)
 - Check for TOML syntax errors (mismatched quotes, missing brackets)
 - Run the server from the directory containing `config.toml`
 
-When the file loads but its settings are invalid, the log entry's `errors` field lists every problem found. Fix them all before restarting; the entries below explain each message.
+When the file loads but its settings are invalid, the log entry's `errors` field lists every problem found. `anchor-lfs check` lists the same problems one per line without starting the server. Fix them all before restarting; the entries below explain each message.
 
 ### "unrecognised keys ..."
 

@@ -6,7 +6,9 @@ Anchor LFS uses a TOML configuration file. Copy the example template to get star
 cp config.toml.example config.toml
 ```
 
-The server looks for `config.toml` in the current working directory by default. Override the path with the `ANCHOR_LFS_CONFIG` environment variable.
+The server looks for `config.toml` in the current working directory by default. Name another file with `--config <path>` or the `ANCHOR_LFS_CONFIG` environment variable; the flag wins when both are set.
+
+To validate a configuration without starting the server, run `anchor-lfs check` (with `--config` if needed). It prints the effective configuration, with defaults and environment overrides applied and secrets redacted, or lists every problem and exits 1, so it suits CI and checks before a restart.
 
 ## Configuration File Structure
 
@@ -144,7 +146,7 @@ Every global option except the deprecated `additional_logging`, and every storag
 
 | Variable | Overrides |
 |----------|-----------|
-| `ANCHOR_LFS_CONFIG` | Config file path (default: `config.toml`) |
+| `ANCHOR_LFS_CONFIG` | Config file path (default: `config.toml`); `--config` takes precedence |
 | `ANCHOR_LFS_LISTEN` | `options.listen_address` |
 | `ANCHOR_LFS_DATA_DIR` | `options.data_directory` |
 | `ANCHOR_LFS_LOG_FORMAT` | `options.log_format` |

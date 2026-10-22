@@ -26,13 +26,22 @@ After [[building|Installation]], run the binary from the project directory:
 ./bin/anchor-lfs
 ```
 
-The server looks for `config.toml` in the current working directory by default. Override the config path with an environment variable:
+The server looks for `config.toml` in the current working directory by default. Name another file with `--config`, or with the `ANCHOR_LFS_CONFIG` environment variable (the flag wins when both are set):
 
 ```bash
-ANCHOR_LFS_CONFIG=/etc/anchor-lfs/config.toml ./bin/anchor-lfs
+./bin/anchor-lfs --config /etc/anchor-lfs/config.toml
 ```
 
-The binary also accepts one command instead of starting the server: `version` prints the version, commit and build date, `healthcheck` checks a running server (see [Health and Readiness](#health-and-readiness)), and `help` (or `-h`, `--help`) lists them. Any other argument prints the usage and exits with status 2.
+The binary also accepts one command instead of starting the server:
+
+| Command | Description |
+|---------|-------------|
+| `check` | Validates the configuration without starting the server. Prints the effective configuration (defaults and environment overrides applied, `signing_key` and `s3_secret_access_key` redacted) and exits 0, or lists every problem and exits 1. It does not contact storage. |
+| `healthcheck` | Checks a running server (see [Health and Readiness](#health-and-readiness)) |
+| `version` | Prints the version, commit and build date (also `--version`) |
+| `help` | Lists the commands and options (also `-h`, `--help`) |
+
+`--config` goes before or after the command, for example `anchor-lfs check --config /etc/anchor-lfs/config.toml`. Any other argument prints the usage and exits with status 2.
 
 ## Graceful Shutdown
 
@@ -64,14 +73,11 @@ Type=simple
 User=anchor-lfs
 Group=anchor-lfs
 WorkingDirectory=/opt/anchor-lfs
-ExecStart=/opt/anchor-lfs/anchor-lfs
+ExecStart=/opt/anchor-lfs/anchor-lfs --config /etc/anchor-lfs/config.toml
 Restart=on-failure
 RestartSec=5
 # Keep above shutdown_timeout (default 30s).
 TimeoutStopSec=45
-
-# Configuration
-Environment=ANCHOR_LFS_CONFIG=/etc/anchor-lfs/config.toml
 
 # Hardening
 NoNewPrivileges=true
@@ -158,6 +164,8 @@ By default, Anchor LFS writes JSON logs to stderr at `info` level, with one line
 ```json
 {"level":"info","request_id":"a1b2c3d4e5f60718","method":"POST","path":"/org/repo/objects/batch","status":200,"duration":0.078,"bytes":54,"ip":"203.0.113.7","time":"2026-10-20T21:27:41-04:00","message":"request"}
 ```
+
+At startup the server logs the absolute path of the configuration file it loaded (`starting anchor-lfs`), its main limits and timeouts (`settings`), and the address it is listening on once the port is bound (`listening`). If the port is in use, it logs `listening` at `fatal` with the error and exits.
 
 Requests that fail with a client error (4xx) are logged at `warn` and server errors (5xx) at `error`, so a `log_level = "warn"` setting keeps only failures. Successful `/health` and `/ready` checks are logged at `debug`, so health probes do not fill the log.
 
