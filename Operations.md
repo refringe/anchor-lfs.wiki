@@ -57,22 +57,13 @@ An invalid configuration stops the server at startup with every problem logged, 
 
 ## Upgrades
 
-Each release publishes an image for `linux/amd64` and `linux/arm64` to `ghcr.io/refringe/anchor-lfs`:
-
-| Tag | Points at |
-|-----|-----------|
-| `0.1.4` | Exactly that release |
-| `0.1` | The newest `0.1.x` release |
-| `1` | The newest `1.x.y` release (from `1.0.0` onwards) |
-| `latest` | The newest release |
-
-Git tags have a `v` prefix (`v0.1.4`); image tags do not. Pin a minor version such as `0.1` to receive fixes without unexpected changes, and move to the next minor version deliberately. To use the published image instead of building from source, replace `build: .` in `docker-compose.yml` with `image: ghcr.io/refringe/anchor-lfs:0.1`.
+Release images and their tags are listed under [Published Images](Docker#published-images). In production, pin a minor version such as `0.1` in `docker-compose.yml` rather than `latest`, so a pull brings fixes but no unexpected changes.
 
 1. Read the [release notes](https://github.com/refringe/anchor-lfs/releases)
 2. [Back up](#backup) the data directory
 3. Upgrade:
    - **Published image**: change the tag if needed, then `docker compose pull && docker compose up -d`
-   - **From source**: `git fetch --tags && git checkout v0.1.4`, then `docker compose up -d --build`, or `make build` and restart the service
+   - **Your own build**: `git fetch --tags && git checkout v0.1.4`, then `make docker-build && docker compose up -d`, or `make build` and restart the service
 4. Check that `curl http://localhost:5420/health` reports the new version and `/ready` returns `200`
 
 To roll back, deploy the previous version the same way. An option added in the newer release is an unknown key to the older one, which then refuses to start, so remove such options from the configuration first. If the release notes mention a change to stored data, restore the backup taken before upgrading.

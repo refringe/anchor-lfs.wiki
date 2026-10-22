@@ -1,6 +1,19 @@
 # Docker
 
-Anchor LFS ships with a multi-stage Dockerfile and a Docker Compose file for easy container deployment.
+Every release of Anchor LFS publishes a container image, and the repository's Docker Compose file runs it. You can also build the image yourself from the multi-stage Dockerfile.
+
+## Published Images
+
+Releases publish an image for `linux/amd64` and `linux/arm64` to `ghcr.io/refringe/anchor-lfs`:
+
+| Tag | Points at |
+|-----|-----------|
+| `0.1.4` | Exactly that release |
+| `0.1` | The newest `0.1.x` release |
+| `1` | The newest `1.x.y` release (from `1.0.0` onwards) |
+| `latest` | The newest release |
+
+Git tags have a `v` prefix (`v0.1.4`); image tags do not. The Compose file uses `latest`. In production, pin a minor version such as `0.1` to receive fixes without unexpected changes, and move to the next one deliberately (see [Upgrades](Operations#upgrades)).
 
 ## Docker Compose (Recommended)
 
@@ -23,7 +36,8 @@ docker compose up -d
 ```yaml
 services:
   anchor-lfs:
-    build: .
+    # Pin a release such as 0.1 in production. For a local build, run `make docker-build` and use: image: anchor-lfs
+    image: ghcr.io/refringe/anchor-lfs:latest
     ports:
       - "5420:5420"
     volumes:
@@ -40,6 +54,7 @@ services:
 
 ### Key Points
 
+- **Image** is the newest [published release](#published-images); `curl http://localhost:5420/health` reports its version
 - **Config file** is mounted read-only (`:ro`) at `/app/config.toml`
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
 - The container runs as a non-root `anchor` user (uid 100, gid 101)
@@ -61,20 +76,30 @@ Docker Desktop on macOS and Windows maps file ownership on bind mounts, so this 
 
 | Command | Description |
 |---------|-------------|
-| `make docker-build` | Build the Docker image |
+| `make docker-build` | Build a local `anchor-lfs` image from the checked-out source |
 | `make docker-up` | Start containers in the background |
 | `make docker-down` | Stop and remove containers |
 | `make docker-logs` | Tail container logs |
 
-## Building the Docker Image Manually
+## Building Your Own Image
+
+To run unreleased or modified code, build the image from a clone of the repository:
+
+```bash
+make docker-build
+```
+
+This tags the image `anchor-lfs` and stamps the binary with the Git version, commit and build date. Without `make`, run the same build directly:
 
 ```bash
 docker build \
-  --build-arg VERSION=$(git describe --tags --always) \
+  --build-arg VERSION=$(git describe --tags --always --dirty) \
   --build-arg COMMIT=$(git rev-parse --short HEAD) \
   --build-arg DATE=$(date -u '+%Y-%m-%dT%H:%M:%SZ') \
   -t anchor-lfs .
 ```
+
+Then set `image: anchor-lfs` in `docker-compose.yml` (or use `anchor-lfs` in place of the published image in `docker run`). A build without the `VERSION` argument reports its version as `dev`.
 
 ## Running the Container Manually
 
@@ -88,7 +113,7 @@ docker run -d \
   -v $(pwd)/config.toml:/app/config.toml:ro \
   --restart unless-stopped \
   --stop-timeout 45 \
-  anchor-lfs
+  ghcr.io/refringe/anchor-lfs:latest
 ```
 
 ## Docker Compose with S3 Storage
@@ -98,7 +123,7 @@ When using S3 storage, you don't need the data volume for objects (but still nee
 ```yaml
 services:
   anchor-lfs:
-    build: .
+    image: ghcr.io/refringe/anchor-lfs:latest
     ports:
       - "5420:5420"
     volumes:
