@@ -140,7 +140,7 @@ authentication = "none"
 
 ## Environment Variable Overrides
 
-All global options and storage settings can be overridden with environment variables. Environment variables take precedence over values in the config file.
+Every global option except the deprecated `additional_logging`, and every storage setting, can be overridden with an environment variable. Environment variables take precedence over values in the config file.
 
 | Variable | Overrides |
 |----------|-----------|
@@ -154,6 +154,10 @@ All global options and storage settings can be overridden with environment varia
 | `ANCHOR_LFS_TRUSTED_PROXIES` | `options.trusted_proxies` (comma-separated; set it empty to trust no one) |
 | `ANCHOR_LFS_MAX_UPLOAD_SIZE` | `options.max_upload_size` |
 | `ANCHOR_LFS_UPLOAD_IDLE_TIMEOUT` | `options.upload_idle_timeout` |
+| `ANCHOR_LFS_RATE_LIMIT_TOKENS` | `options.rate_limit_tokens` |
+| `ANCHOR_LFS_RATE_LIMIT_WINDOW` | `options.rate_limit_window` |
+| `ANCHOR_LFS_AUTH_CACHE_TTL` | `options.auth_cache_ttl` |
+| `ANCHOR_LFS_URL_EXPIRY` | `options.url_expiry` |
 | `ANCHOR_LFS_SIGNING_KEY` | `options.signing_key` |
 | `ANCHOR_LFS_SHUTDOWN_TIMEOUT` | `options.shutdown_timeout` |
 | `ANCHOR_LFS_STORAGE_BACKEND` | `storage.backend` |
@@ -181,7 +185,7 @@ An override with a value the server cannot use, such as `ANCHOR_LFS_MAX_UPLOAD_S
 The server validates the entire configuration at startup. If anything is wrong, it exits and lists every problem it found in the log entry's `errors` field, so one restart shows them all. TOML syntax errors and unrecognised keys are reported first, on their own, because they cause misleading follow-on errors. Validation checks include:
 
 - Every key and section must be one the server recognises, so a misspelled name stops startup instead of being ignored
-- Environment variable overrides must be usable: `ANCHOR_LFS_MAX_UPLOAD_SIZE` a positive number of bytes; `ANCHOR_LFS_ACCESS_LOG`, `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` `true` or `false`
+- Environment variable overrides must be usable: `ANCHOR_LFS_MAX_UPLOAD_SIZE` a positive number of bytes; `ANCHOR_LFS_RATE_LIMIT_TOKENS` a positive whole number; `ANCHOR_LFS_ACCESS_LOG`, `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` `true` or `false`
 - `log_format` must be `"json"` or `"console"`, and `log_level` one of `"debug"`, `"info"`, `"warn"` or `"error"`
 - `max_upload_size` must be positive
 - `trusted_proxies` entries must be IP addresses or CIDR ranges

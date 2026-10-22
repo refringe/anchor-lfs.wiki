@@ -35,13 +35,14 @@ go build -trimpath -ldflags="-s -w" -o anchor-lfs .
 
 ## Verifying the Build
 
-After building, verify the binary runs:
+After building, print the embedded version info (no config file needed):
 
 ```bash
-./bin/anchor-lfs --help
+./bin/anchor-lfs version
+# anchor-lfs v1.0.0 (commit abc1234, built 2026-01-01T00:00:00Z)
 ```
 
-Or check the embedded version info by starting the server and querying the root endpoint:
+`./bin/anchor-lfs help` lists the commands. A running server also reports its version at the root endpoint:
 
 ```bash
 ./bin/anchor-lfs &

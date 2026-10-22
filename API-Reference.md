@@ -410,13 +410,16 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 |------|---------|
 | `200` | Success |
 | `201` | Created (lock created) |
-| `400` | Bad request (invalid JSON, hash mismatch, etc.) |
+| `400` | Bad request (uploaded content does not match its SHA-256 OID, or the upload has no `Content-Length`) |
 | `401` | Unauthorised (missing or invalid credentials) |
 | `403` | Forbidden (insufficient permissions) |
 | `404` | Not found |
+| `406` | Not acceptable (the `Accept` header is not `application/vnd.git-lfs+json`) |
+| `408` | Request timeout (an upload sent no data for `upload_idle_timeout`) |
 | `409` | Conflict (lock already exists) |
 | `413` | Payload too large (exceeds `max_upload_size`) |
-| `422` | Unprocessable entity (size mismatch on verify) |
+| `415` | Unsupported media type (the `Content-Type` header is not `application/vnd.git-lfs+json`) |
+| `422` | Unprocessable entity (request body is not valid JSON or has invalid values, such as a malformed OID, operation, lock path or `limit`; size mismatch on verify) |
 | `429` | Too many requests (rate limit exceeded, or GitHub rate limiting the token; includes `Retry-After` header) |
 | `500` | Internal server error |
 | `502` | Bad gateway (the GitHub API could not be reached to authenticate the request) |

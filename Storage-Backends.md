@@ -21,9 +21,11 @@ backend = "local"
 
 Objects are stored using a two-level directory sharding scheme to avoid filesystem performance issues with large numbers of files in a single directory:
 
+Each endpoint has its own directory, named after its path without the leading slash and with `/` replaced by `_`: the endpoint `/org/repo` is stored in `org_repo`.
+
 ```
 data/
-├── <endpoint>/
+├── org_repo/
 │   ├── ab/
 │   │   ├── cd/
 │   │   │   └── abcdef0123456789...  (full OID as filename)
@@ -33,7 +35,7 @@ data/
 │       └── 34/
 │           └── 1234...
 ├── locks/
-│   └── <endpoint>/
+│   └── org_repo/
 │       └── locks.json
 └── signing.key
 ```
@@ -92,10 +94,10 @@ The credentials need `s3:ListBucket` on the bucket, and `s3:GetObject`, `s3:PutO
 
 ### S3 Object Layout
 
-Objects use the same two-level sharding as local storage, prefixed with the configured `s3_prefix`:
+Objects use the same endpoint directory names and two-level sharding as local storage, prefixed with the configured `s3_prefix`. For the endpoint `/org/repo` with the default prefix:
 
 ```
-lfs/<endpoint>/<oid[0:2]>/<oid[2:4]>/<full-oid>
+lfs/org_repo/<oid[0:2]>/<oid[2:4]>/<full-oid>
 ```
 
 ### Presigned URLs
@@ -181,7 +183,7 @@ export ANCHOR_LFS_S3_SECRET_ACCESS_KEY=your-secret
 
 Regardless of the storage backend, the following data is always stored locally in the `data_directory`:
 
-- **File locks** (`locks/<endpoint>/locks.json`): Lock state for each endpoint
+- **File locks** (`locks/org_repo/locks.json` for the endpoint `/org/repo`): Lock state for each endpoint
 - **Signing key** (`signing.key`): Auto-generated HMAC signing key
 
 Ensure the `data_directory` volume is persistent even when using S3 storage.
@@ -190,7 +192,7 @@ Ensure the `data_directory` volume is persistent even when using S3 storage.
 
 Run a single Anchor LFS instance per `data_directory`. S3 storage moves objects off the server, but lock state and the signing key stay local, and the rate limiter and authentication cache live in each process's memory, so S3 does not make a multi-instance deployment safe.
 
-Lock changes take an advisory file lock (`locks/<endpoint>/locks.json.lock`), so two processes that briefly share a `data_directory` (for example, an old and a new container during a restart) do not lose each other's lock changes. This depends on the filesystem honouring advisory locks; local disks do, but some network filesystems do not.
+Lock changes take an advisory file lock (`locks/org_repo/locks.json.lock`), so two processes that briefly share a `data_directory` (for example, an old and a new container during a restart) do not lose each other's lock changes. This depends on the filesystem honouring advisory locks; local disks do, but some network filesystems do not.
 
 When an instance is replaced by one with a different `data_directory`, set `signing_key` explicitly so transfer URLs signed by the old instance stay valid. See [[Security]].
 

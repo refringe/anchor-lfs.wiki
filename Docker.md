@@ -142,8 +142,8 @@ The `/app/data` directory inside the container holds:
 
 | Path | Description |
 |------|-------------|
-| `/app/data/<endpoint>/` | LFS objects (local storage backend only) |
-| `/app/data/locks/<endpoint>/` | File lock state (JSON) |
+| `/app/data/org_repo/` | LFS objects for the endpoint `/org/repo` (local storage backend only). Each endpoint's directory is its path without the leading slash, with `/` replaced by `_` |
+| `/app/data/locks/org_repo/` | File lock state (JSON) for the endpoint `/org/repo` |
 | `/app/data/signing.key` | Auto-generated HMAC signing key |
 
 Always mount this as a volume to persist data across container restarts. The directory must be writable by uid 100, gid 101 (see [Data Directory Ownership on Linux](#data-directory-ownership-on-linux)).

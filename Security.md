@@ -84,7 +84,7 @@ Lock file paths are validated to prevent path traversal and injection:
 
 ### Endpoint Path Sanitisation
 
-Endpoint paths are sanitised before use as storage directories. Unsafe characters are converted to underscores, and path traversal attempts are rejected at configuration validation time.
+Endpoint paths become storage directory names by dropping the leading slash and replacing `/` with `_` (`/org/repo` becomes `org_repo`). Paths containing unsafe characters, dot segments or empty segments, and paths whose directory names would collide, are rejected when the configuration is loaded.
 
 ### Request Body Limits
 

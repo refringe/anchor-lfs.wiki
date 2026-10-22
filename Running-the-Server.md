@@ -32,6 +32,8 @@ The server looks for `config.toml` in the current working directory by default. 
 ANCHOR_LFS_CONFIG=/etc/anchor-lfs/config.toml ./bin/anchor-lfs
 ```
 
+The binary also accepts one command instead of starting the server: `version` prints the version, commit and build date, `healthcheck` checks a running server (see [Health and Readiness](#health-and-readiness)), and `help` (or `-h`, `--help`) lists them. Any other argument prints the usage and exits with status 2.
+
 ## Graceful Shutdown
 
 The server handles `SIGINT` (Ctrl+C) and `SIGTERM` gracefully. On receiving either signal it:

@@ -84,7 +84,7 @@ github_api_url = "https://github.example.com/api/v3/"
 
 **Notes:**
 
-- The `github_api_url` must include the trailing slash
+- A trailing slash on `github_api_url` is optional; the server adds one if it is missing
 - The repository URL must match the GitHub Enterprise hostname
 - Non-`github.com` repository URLs require `github_api_url` to be set; the server will reject the configuration otherwise
 - Endpoints targeting the same GitHub Enterprise instance share a single authenticator and cache for efficiency

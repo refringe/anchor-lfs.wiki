@@ -115,7 +115,7 @@ The server could not get an answer from the GitHub API (network failure, DNS, fi
 
 ### GitHub Enterprise Authentication Fails
 
-- Ensure `github_api_url` includes the trailing slash: `https://github.example.com/api/v3/`
+- Ensure `github_api_url` points at the instance's REST API, usually `https://github.example.com/api/v3/`
 - Verify the server can reach the GitHub Enterprise instance
 - Check that the PAT was issued by the correct GitHub Enterprise instance
 
