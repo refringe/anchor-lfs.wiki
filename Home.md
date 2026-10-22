@@ -28,6 +28,7 @@ Anchor LFS is a lightweight, standalone [Git LFS](https://git-lfs.com/) server w
 - **[[API Reference]]:** HTTP endpoints and the Git LFS protocol
 - **[[File Locking]]:** Using the file locking API for concurrent edit coordination
 - **[[Security]]:** HMAC signing, rate limiting, and security considerations
+- **[[Operations]]:** Backups, upgrades, key rotation, moving to S3, and removing unused objects
 - **[[Troubleshooting]]:** Common issues and how to resolve them
 
 ## Quick Links

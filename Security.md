@@ -32,6 +32,7 @@ All transfer URLs (download, upload, verify) are signed with HMAC-SHA256 to prev
 - **Manual**: Generate a key with `openssl rand -hex 32` and set it in the config or via `ANCHOR_LFS_SIGNING_KEY`
 - **Minimum size**: 32 bytes (64 hex characters)
 - **Memory safety**: Signing key material is zeroed in memory during graceful shutdown
+- **Rotation**: See [Rotating the Signing Key](Operations#rotating-the-signing-key)
 
 ### Replacing or Overlapping Instances
 

@@ -146,7 +146,7 @@ The `/app/data` directory inside the container holds:
 | `/app/data/locks/org_repo/` | File lock state (JSON) for the endpoint `/org/repo` |
 | `/app/data/signing.key` | Auto-generated HMAC signing key |
 
-Always mount this as a volume to persist data across container restarts. The directory must be writable by uid 100, gid 101 (see [Data Directory Ownership on Linux](#data-directory-ownership-on-linux)).
+Always mount this as a volume to persist data across container restarts. The directory must be writable by uid 100, gid 101 (see [Data Directory Ownership on Linux](#data-directory-ownership-on-linux)). See [[Operations]] for backups and for upgrading with the published image.
 
 ## Next Steps
 

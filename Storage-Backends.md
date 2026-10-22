@@ -186,7 +186,7 @@ Regardless of the storage backend, the following data is always stored locally i
 - **File locks** (`locks/org_repo/locks.json` for the endpoint `/org/repo`): Lock state for each endpoint
 - **Signing key** (`signing.key`): Auto-generated HMAC signing key
 
-Ensure the `data_directory` volume is persistent even when using S3 storage.
+Ensure the `data_directory` volume is persistent even when using S3 storage. See [[Operations]] for backing it up, moving objects between backends, and removing objects nothing uses.
 
 ### Running More Than One Instance
 
@@ -201,3 +201,4 @@ When an instance is replaced by one with a different `data_directory`, set `sign
 - [[Configuration]]: Full configuration reference
 - [[Docker]]: Docker deployment with storage volumes
 - [[Security]]: Integrity verification and signed URLs
+- [[Operations]]: Backups, migration between backends, and pruning
