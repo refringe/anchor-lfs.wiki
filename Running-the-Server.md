@@ -49,9 +49,11 @@ The server handles `SIGINT` (Ctrl+C) and `SIGTERM` gracefully. On receiving eith
 
 1. Stops accepting new connections
 2. Waits up to `shutdown_timeout` (default **30 seconds**) for in-flight requests to complete, then closes any connections still open
-3. Closes authenticator background goroutines (cache sweepers)
+3. Stops the rate limiter and the authenticator cache sweepers
 4. Zeros signing key material in memory
-5. Exits
+5. Exits with status `0`, or `1` if it had to close connections at `shutdown_timeout` or the server failed
+
+A second `SIGINT` or `SIGTERM` while it waits stops the server at once, cutting off any transfers still running.
 
 An upload still running when the timeout ends is cut off, and the Git LFS client retries it. Whatever stops the server must wait longer than `shutdown_timeout` before killing it: `stop_grace_period` in Docker Compose (Docker's default is 10 seconds), `--stop-timeout` for `docker run`, `TimeoutStopSec` for systemd and `terminationGracePeriodSeconds` for Kubernetes. The examples in this wiki use 45 seconds; raise them with `shutdown_timeout` if your clients push large files over slow links.
 
