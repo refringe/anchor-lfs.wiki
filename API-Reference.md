@@ -197,6 +197,8 @@ Download an LFS object. Not rate limited. Requires a valid HMAC signature on the
 | `exp` | Expiration timestamp (Unix epoch) |
 | `sig` | Base64-encoded HMAC-SHA256 signature |
 
+Upload and verify URLs carry the same two parameters. Each URL is signed for its operation and host, so it is rejected with `403` when used for another operation, at another host, or with any other query parameter.
+
 ### Upload Object
 
 ```

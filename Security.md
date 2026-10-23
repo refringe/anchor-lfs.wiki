@@ -10,9 +10,11 @@ All transfer URLs (download, upload, verify) are signed with HMAC-SHA256 to prev
 
 1. During batch negotiation, the server generates action URLs with two query parameters:
    - `exp`: Expiration timestamp (Unix epoch)
-   - `sig`: Base64-encoded HMAC-SHA256 signature computed over the URL path and expiration
-2. When a client requests a download or upload, the server validates the signature and checks expiration
-3. Expired or tampered URLs are rejected with a `403 Forbidden` response
+   - `sig`: Base64-encoded HMAC-SHA256 signature computed over the operation (download, upload or verify), the full URL and the expiration
+2. When a client uses the URL, the server recomputes the signature for the operation of the route and the URL the request arrived at, and checks expiration
+3. Expired or tampered URLs are rejected with a `403 Forbidden` response, as are URLs used for another operation (such as a download URL used to upload), at another scheme or host, or with any other query parameter
+
+The URL a request arrived at starts with `base_url` when it is set. Without `base_url`, it is built from the `Host` header, or from `X-Forwarded-Proto` and `X-Forwarded-Host` sent by a peer in `trusted_proxies`, so transfer requests must reach the server with the same values as the batch request that issued them.
 
 ### Configuration
 

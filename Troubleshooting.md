@@ -164,6 +164,7 @@ With S3 storage and presigned URLs, objects over 5 GiB are refused with "object 
 
 - The signed URL may have expired. Check `url_expiry` in your configuration.
 - The signing key may have changed between when the URL was generated and when it was used (e.g., server restart without persisted key, or different key across instances)
+- Without `base_url`, a URL only works when the request reaches the server with the same scheme and host as the batch request that issued it. If your proxy changes `Host` or the `X-Forwarded-*` headers between requests, set `base_url`. At `log_level = "debug"`, each rejected URL is logged as `rejected signed URL` with the `base_url` the server checked it against.
 
 ### Timeouts on Large Files
 
