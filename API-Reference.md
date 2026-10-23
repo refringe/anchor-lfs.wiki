@@ -13,7 +13,7 @@ Content-Type: application/vnd.git-lfs+json
 Accept: application/vnd.git-lfs+json
 ```
 
-The server validates media types strictly and rejects requests with incorrect content types.
+The `Content-Type` must be the LFS media type. The `Accept` header may list several types; it is accepted when any entry is the LFS media type, `application/*` or `*/*`, and an entry with `q=0` does not count. Lock requests check credentials before these headers, so a request without valid credentials gets `401` first.
 
 ## Server Endpoints
 
@@ -124,7 +124,7 @@ Negotiate downloads or uploads for one or more objects. Rate limited.
 | `transfers` | No | Transfer adapters the client supports. Only `"basic"` is supported. |
 | `hash_algo` | No | Hash algorithm. Only `"sha256"` is supported. |
 | `ref` | No | Git ref for the request. Accepted for spec compliance but Anchor LFS authorises at repository level, not per-branch. |
-| `objects` | Yes | Array of objects to download or upload. Maximum 1000 per request. |
+| `objects` | Yes | Array of objects to download or upload. Maximum 1000 per request; more returns `413`. |
 
 **Response:**
 
@@ -161,7 +161,7 @@ With S3 storage and presigned URLs enabled, `upload` and `download` actions poin
 
 **Error responses per object:**
 
-If an individual object has an error (e.g., not found during download, exceeds max size during upload), the response includes an `error` field instead of `actions`:
+If an individual object has an error (e.g., not found during download, exceeds max size during upload, or already stored with a different size than the one declared), the response includes an `error` field instead of `actions`:
 
 ```json
 {
@@ -416,10 +416,10 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 | `401` | Unauthorised (missing or invalid credentials) |
 | `403` | Forbidden (insufficient permissions) |
 | `404` | Not found |
-| `406` | Not acceptable (the `Accept` header is not `application/vnd.git-lfs+json`) |
+| `406` | Not acceptable (the `Accept` header does not allow `application/vnd.git-lfs+json`) |
 | `408` | Request timeout (an upload sent no data for `upload_idle_timeout`) |
 | `409` | Conflict (lock already exists) |
-| `413` | Payload too large (exceeds `max_upload_size`) |
+| `413` | Payload too large (an upload over `max_upload_size`, a JSON body over 1 MB, or a batch request with more than 1000 objects) |
 | `415` | Unsupported media type (the `Content-Type` header is not `application/vnd.git-lfs+json`) |
 | `422` | Unprocessable entity (request body is not valid JSON or has invalid values, such as a malformed OID, operation, lock path or `limit`; size mismatch on verify) |
 | `429` | Too many requests (rate limit exceeded, or GitHub rate limiting the token; includes `Retry-After` header) |
