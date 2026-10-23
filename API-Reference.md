@@ -382,7 +382,7 @@ Release a file lock. Rate limited.
 }
 ```
 
-Set `force` to `true` to override lock ownership and unlock a file locked by another user.
+Set `force` to `true` to override lock ownership and unlock a file locked by another user. On a `github` endpoint this needs the **maintain** or **admin** permission on the repository; without it, unlocking another user's lock fails with `403`.
 
 **Response (200 OK):**
 

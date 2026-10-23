@@ -68,6 +68,20 @@ visibility = "private"
 - **Uploads**: Require authentication with push permission
 - Requires `authentication = "github"`
 
+## Permissions
+
+Each request needs the GitHub repository permission below. Signed transfer URLs (`GET` and `PUT /objects/{oid}`, `POST /objects/verify`) take no credentials, because the batch request that issued them was already checked.
+
+| Request | Public endpoint | Private endpoint |
+|---------|-----------------|------------------|
+| Batch download | Anyone, no credentials | **pull** |
+| Batch upload | **push** | **push** |
+| List locks | Anyone, no credentials | **pull** |
+| Create a lock, verify locks, release your own lock | **push** | **push** |
+| Force the release of someone else's lock | **maintain** or **admin** | **maintain** or **admin** |
+
+Anonymous lock listing on public endpoints matches GitHub's own LFS server, so lock-aware tools work for anyone who can clone. On a personal repository only the owner has **admin**, so only the owner can force the release of a collaborator's lock. With `authentication = "none"`, every request is allowed, forced releases included.
+
 ## GitHub Enterprise
 
 To authenticate against a GitHub Enterprise instance, set the `github_api_url` field on the endpoint:
