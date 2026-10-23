@@ -115,10 +115,13 @@ auth_cache_ttl = "60s"
 ```
 
 - **Default TTL**: 60 seconds
-- Cache entries are keyed by a hash of the token, endpoint, and operation
+- A lookup makes two GitHub API calls: the repository, for the token's permissions, and the user, for the login that owns locks
+- Cache entries are keyed by a hash of the token and the endpoint, and hold both the download and the upload permission, so one lookup serves every batch and lock request for that token and endpoint
+- Concurrent requests with the same token for the same endpoint share one lookup
 - A background goroutine periodically sweeps expired entries
 - Denials are cached, including a token that GitHub reports cannot see the repository (`403` or `404`)
-- Invalid tokens (`401`), GitHub rate limits and **transient failures** (e.g., network errors or GitHub outages) are not cached
+- Invalid tokens (`401`) are cached for 10 seconds, or `auth_cache_ttl` if that is shorter, so a client retrying a bad token reaches GitHub at most once every 10 seconds
+- GitHub rate limits and **transient failures** (e.g., network errors or GitHub outages) are not cached
 - Set to `"0s"` to disable caching entirely
 
 When caching is enabled, permission changes on GitHub may take up to `auth_cache_ttl` to take effect on the LFS server.
