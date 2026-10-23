@@ -76,6 +76,7 @@ Lock list and verify responses support cursor-based pagination:
 - **Maximum limit**: 1000 locks per response
 - The response includes a `next_cursor` field. Pass this value as the `cursor` query parameter in the next request to fetch the next page.
 - An empty `next_cursor` means there are no more results.
+- The cursor marks a position in the list (locks are ordered by creation time, then ID), so releasing a lock between pages does not repeat or skip any of the others. Treat it as opaque; a cursor the server did not issue is rejected with `422`.
 
 ## Path Validation
 
