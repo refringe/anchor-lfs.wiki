@@ -211,7 +211,7 @@ Upload an LFS object. Not rate limited. Requires a valid HMAC signature on the U
 
 | Header | Required | Description |
 |--------|----------|-------------|
-| `Content-Length` | Yes | Size of the upload in bytes. Must match the declared size. |
+| `Content-Length` | No | Size of the upload in bytes. Without it, as with chunked transfer encoding, the body is read until it ends and is still limited to `max_upload_size`. |
 | `Content-Type` | No | Ignored. The body is treated as opaque bytes, so any value (or none) is accepted. |
 
 **Upload Process:**
@@ -412,7 +412,7 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 |------|---------|
 | `200` | Success |
 | `201` | Created (lock created) |
-| `400` | Bad request (uploaded content does not match its SHA-256 OID, or the upload has no `Content-Length`) |
+| `400` | Bad request (uploaded content does not match its SHA-256 OID) |
 | `401` | Unauthorised (missing or invalid credentials) |
 | `403` | Forbidden (insufficient permissions) |
 | `404` | Not found |

@@ -108,7 +108,7 @@ When `s3_presigned_urls` is enabled (the default), the server generates presigne
 
 Each presigned upload URL is signed for the object's declared size and SHA-256 (as an `x-amz-checksum-sha256` header), and the batch response tells the client to send that header with the upload. The storage provider then rejects any upload whose bytes do not match the OID, so a corrupt or substituted object is never stored. This relies on the provider checking `x-amz-checksum-sha256`, which AWS S3, MinIO and RustFS do. A provider that ignores the header still accepts uploads but does not check their hash; a provider that rejects it needs `s3_presigned_urls = false`.
 
-A presigned upload is a single PUT request, so objects over 5 GiB are refused at batch time with a `422`. Disable presigned URLs to store larger objects; proxied uploads have no such limit.
+A presigned upload is a single PUT request, so objects over 5 GiB are refused at batch time with a `422`. Disable presigned URLs to store larger objects; proxied uploads have no such limit when the client sends `Content-Length`. A proxied upload without one (chunked transfer encoding) goes to S3 in 8 MiB parts, so it is limited to 10,000 parts (about 78 GiB) and refused with `413` beyond that.
 
 When disabled, the Anchor LFS server proxies all transfers. Clients upload to and download from the server, which then forwards data to/from S3.
 
