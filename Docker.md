@@ -161,6 +161,8 @@ The Dockerfile uses a two-stage build:
 
 The final image is small and contains only the compiled binary and the Alpine base.
 
+`.dockerignore` limits the build context to `go.mod`, `go.sum` and the non-test `.go` files, so a local `config.toml`, `data/` directory or `.env` never reaches the build or its layer cache.
+
 ## Persistent Data
 
 The `/app/data` directory inside the container holds:
