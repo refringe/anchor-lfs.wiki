@@ -15,13 +15,13 @@ cd anchor-lfs
 make build
 ```
 
-The compiled binary is placed at `bin/anchor-lfs`. The build embeds version metadata (Git tag, commit hash, and build date) into the binary via linker flags.
+The compiled binary is placed at `bin/anchor-lfs`. The build embeds version metadata (Git tag, commit hash, and build date) into the binary via linker flags. It is a static binary (`CGO_ENABLED=0`), so it runs on any Linux distribution, including Alpine and distroless images.
 
 ### Build Targets
 
 | Command | Description |
 |---------|-------------|
-| `make build` | Compile the binary to `bin/anchor-lfs` |
+| `make build` | Compile a static binary (`CGO_ENABLED=0`) to `bin/anchor-lfs` |
 | `make run` | Build and immediately run the server |
 | `make clean` | Remove build artefacts (`bin/` and `coverage.out`) |
 
@@ -30,8 +30,12 @@ The compiled binary is placed at `bin/anchor-lfs`. The build embeds version meta
 If you prefer not to use Make:
 
 ```bash
-go build -trimpath -ldflags="-s -w" -o anchor-lfs .
+CGO_ENABLED=0 go build -trimpath \
+  -ldflags="-s -w -X main.version=$(git describe --tags --always --dirty) -X main.commit=$(git rev-parse --short HEAD) -X main.date=$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+  -o bin/anchor-lfs .
 ```
+
+Without the `-X` flags, `version` reports `dev`.
 
 ## Verifying the Build
 
