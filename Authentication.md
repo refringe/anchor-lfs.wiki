@@ -26,7 +26,12 @@ authentication = "github"
 
 **Token requirements:**
 
-The PAT must have access to the repository configured in the endpoint's `url` field. For fine-grained PATs, ensure the token has the appropriate repository permissions (read for downloads, write for uploads).
+The PAT must have access to the repository configured in the endpoint's `url` field:
+
+- **Classic token**: the `repo` scope
+- **Fine-grained token**: the repository under **Repository access**, and **Contents** set to **Read-only** for downloads or **Read and write** for uploads and locks (GitHub adds the **Metadata: Read-only** permission the server needs)
+
+The Basic Auth username is ignored. Locks belong to the token's GitHub login, whatever username the client sends.
 
 ### No Authentication
 
@@ -43,7 +48,7 @@ visibility = "public"
 authentication = "none"
 ```
 
-When using `none` authentication, lock ownership uses the Basic Auth username if provided, or `"anonymous"` if not. Because clients choose that name freely, lock ownership is not enforced.
+When using `none` authentication, lock ownership uses the Basic Auth username if provided, or `"anonymous"` if not. Git LFS sends no credentials to an endpoint that never answers `401`, so unless a client sets `lfs.<url>.access` to `basic` (see [Endpoints Without Authentication](Git-LFS-Client-Setup#endpoints-without-authentication)), every lock is owned by `anonymous` and any client can release it. Because clients choose the username freely, lock ownership is not enforced either way.
 
 ## Visibility Modes
 
@@ -158,6 +163,8 @@ machine lfs.example.com
 login your-github-username
 password ghp_your_personal_access_token
 ```
+
+The server only reads the token; the username is there because credential helpers and `.netrc` store one.
 
 See [[Git LFS Client Setup]] for more details on client configuration.
 

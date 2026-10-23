@@ -310,7 +310,7 @@ If `/ready` answers `503`, its `failed` field names the check (`data_directory` 
 
 ### Lock Owned by Wrong User
 
-Lock ownership is tied to the authenticated user's GitHub username. If using `authentication = "none"`, ownership defaults to the Basic Auth username or `"anonymous"`.
+Lock ownership is tied to the GitHub login of the token, not the username Git sends. If using `authentication = "none"`, ownership is the Basic Auth username or `"anonymous"`, and Git LFS sends no username unless `lfs.<url>.access` is `basic` (see [Endpoints Without Authentication](Git-LFS-Client-Setup#endpoints-without-authentication)).
 
 ### Stale Locks
 

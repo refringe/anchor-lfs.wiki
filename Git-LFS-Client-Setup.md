@@ -2,6 +2,16 @@
 
 This page explains how to configure Git LFS clients to use your Anchor LFS server.
 
+## For Contributors
+
+When the repository already commits an `.lfsconfig` that points at Anchor LFS, this is all you need:
+
+1. Install Git LFS and run `git lfs install` (see [Prerequisites](#prerequisites)).
+2. Clone the repository. Its `.lfsconfig` sets the server URL, which `git lfs env` shows on the `Endpoint=` line.
+3. Create a GitHub Personal Access Token with the permissions in [Token Permissions](#token-permissions).
+4. Push, lock a file, or download from a private endpoint. When Git asks for a username and password, enter your GitHub username and the token. A [credential helper](#using-git-credential-helpers) saves them, so Git asks only once.
+5. If `.lfsconfig` does not set `locksverify`, your first push prints `Locking support detected on remote "origin"` and a `git config` command. Run it, so that a push changing a file someone else has locked stops instead of only warning.
+
 ## Prerequisites
 
 Install Git LFS if you haven't already:
@@ -28,16 +38,20 @@ The recommended approach is to add an `.lfsconfig` file to your repository root.
 
 ```ini
 [lfs]
-    url = https://lfs.example.com/org/repo
+	url = https://lfs.example.com/org/repo
+	locksverify = true
 ```
 
-Commit this file to your repository:
+Create it with `git config`, which writes the same file in every shell and on Windows, then commit it:
 
 ```bash
-echo '[lfs]\n    url = https://lfs.example.com/org/repo' > .lfsconfig
+git config -f .lfsconfig lfs.url https://lfs.example.com/org/repo
+git config -f .lfsconfig lfs.locksverify true
 git add .lfsconfig
 git commit -m "Configure LFS server"
 ```
+
+`locksverify = true` makes every contributor's push stop when it changes a file someone else has locked, or when the server cannot check locks. Without it, Git LFS only prints a warning and pushes anyway.
 
 ### Per-Repository (Git Config)
 
@@ -47,19 +61,20 @@ Alternatively, set the URL via Git config (this is local to your clone and not s
 git config lfs.url https://lfs.example.com/org/repo
 ```
 
-### Global (All Repositories)
-
-To set a default LFS server for all repositories:
-
-```bash
-git config --global lfs.url https://lfs.example.com/org/repo
-```
-
-**Note:** The endpoint path in the URL (e.g., `/org/repo`) must match the `endpoint` value configured in your Anchor LFS `config.toml`.
+**Note:** The endpoint path in the URL (e.g., `/org/repo`) must match the `endpoint` value configured in your Anchor LFS `config.toml`. Each repository has its own endpoint, so set `lfs.url` per repository, never with `--global`.
 
 ## Authentication
 
 When GitHub authentication is enabled on the endpoint, Git LFS needs credentials. The password should be a GitHub Personal Access Token (PAT).
+
+### Token Permissions
+
+- **Classic token**: the `repo` scope.
+- **Fine-grained token**: under **Repository access**, include the repository. Under **Repository permissions**, set **Contents** to **Read-only** to download from a private endpoint, or **Read and write** to upload and lock files. GitHub adds **Metadata: Read-only**, which the server needs to look up the repository.
+
+If the organisation enforces SAML single sign-on, authorise the token for it, or the server answers `403`.
+
+The server ignores the username Git sends. It asks GitHub for the token's login and records that as the owner of your locks, so a different username changes nothing. Credential helpers still store one, so use your GitHub username.
 
 ### Using Git Credential Helpers
 
@@ -94,6 +109,18 @@ chmod 600 ~/.netrc
 ### Using Environment Variables
 
 Git LFS can pick up credentials from the `GIT_ASKPASS` program or credential helpers. Refer to the [Git credential documentation](https://git-scm.com/docs/gitcredentials) for advanced setups.
+
+### Endpoints Without Authentication
+
+An endpoint with `authentication = "none"` never answers `401`, so Git LFS sends it no credentials. Every lock is then owned by `anonymous`, and anyone who can reach the endpoint can release any lock.
+
+To label your locks with a name, tell Git LFS to send credentials to the endpoint:
+
+```bash
+git config lfs.https://lfs.example.com/org/repo.access basic
+```
+
+Git then asks for a username and password, and your credential helper saves them. The server records the username as the lock owner without checking it and ignores the password, so this labels locks but does not protect them.
 
 ## Tracking Files with Git LFS
 

@@ -64,7 +64,7 @@ Each lock record contains:
 Lock ownership is determined by the authenticated user:
 
 - **GitHub authentication**: The lock owner is the GitHub username associated with the Personal Access Token
-- **No authentication**: The lock owner is the Basic Auth username if provided, or `"anonymous"` if no credentials are sent. Any client can send any username, so locks on a `none` endpoint are advisory only: anyone can release them by claiming the owner's name.
+- **No authentication**: The lock owner is the Basic Auth username if provided, or `"anonymous"` if no credentials are sent. Git LFS sends none unless `lfs.<url>.access` is `basic` (see [Endpoints Without Authentication](Git-LFS-Client-Setup#endpoints-without-authentication)), so by default every lock is owned by `anonymous` and any client can release it, with or without `--force`. Any client can also send any username, so locks on a `none` endpoint are advisory only.
 
 Only the lock owner can unlock a file. With the `force` flag, a user with the **maintain** or **admin** permission on the GitHub repository can also release someone else's lock (see [Permissions](Authentication#permissions)). On a `none` endpoint, anyone can.
 
