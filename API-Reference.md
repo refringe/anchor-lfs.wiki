@@ -219,7 +219,8 @@ Upload an LFS object. Not rate limited. Requires a valid HMAC signature on the U
 1. The server streams the request body to storage
 2. SHA-256 hash is computed during the upload
 3. If the hash doesn't match the OID, the object is deleted and a `400` error is returned
-4. On success, returns `200 OK`
+4. If the body ends early or the client disconnects, nothing is stored and a `400` error is returned
+5. On success, returns `200 OK`
 
 ### Verify Upload
 
@@ -412,7 +413,7 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 |------|---------|
 | `200` | Success |
 | `201` | Created (lock created) |
-| `400` | Bad request (uploaded content does not match its SHA-256 OID) |
+| `400` | Bad request (uploaded content does not match its SHA-256 OID, or the upload was interrupted) |
 | `401` | Unauthorised (missing or invalid credentials) |
 | `403` | Forbidden (insufficient permissions) |
 | `404` | Not found |
