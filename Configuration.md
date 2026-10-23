@@ -101,7 +101,7 @@ authentication = "github"
 | `endpoint` | Yes | The URL path prefix where this endpoint is served (e.g., `/org/repo` or `/org/repo.js`). Must start with `/` and have no trailing slash, empty segments (`//`), or dot segments (`.`, `..`). Segments may contain letters, digits, `.`, `_` and `-`, and the path may not start with `/.`. Must be unique across all endpoints, including its storage directory name (the path without its leading slash, with `/` replaced by `_`, compared ignoring case). Cannot use the reserved paths `/health`, `/ready`, `/locks` and `/signing.key`. |
 | `visibility` | Yes | `"public"` or `"private"`. Public endpoints allow anonymous downloads; private endpoints require authentication for all operations. |
 | `authentication` | Yes | `"github"` or `"none"`. See [[Authentication]] for details. |
-| `github_api_url` | No | GitHub Enterprise API URL (e.g., `https://github.example.com/api/v3/`). Required when the repository URL is not on `github.com`. |
+| `github_api_url` | No | GitHub Enterprise API URL (e.g., `https://github.example.com/api/v3/`). Required when the repository URL is not on `github.com`. Must use `https`, except on `localhost` and loopback addresses. Every client token for the endpoint is sent to this host. |
 
 ### Example: Multiple Endpoints
 
@@ -204,6 +204,7 @@ The server validates the entire configuration at startup. If anything is wrong, 
 - Non-`github.com` repository URLs require `github_api_url` to be set
 - S3 backend requires `s3_bucket` and `s3_region`
 - `base_url`, `s3_endpoint`, and `github_api_url` must be valid URLs when set
+- `github_api_url` must use `https`; `http` is accepted only for `localhost` and loopback addresses
 - `signing_key` must be valid hex and at least 32 bytes
 - Duration values (`rate_limit_window`, `auth_cache_ttl`, `url_expiry`, `shutdown_timeout`, `upload_idle_timeout`) must be valid Go durations and positive, except that `auth_cache_ttl` and `upload_idle_timeout` may be `0s`
 

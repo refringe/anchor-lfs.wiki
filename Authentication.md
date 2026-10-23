@@ -101,6 +101,8 @@ github_api_url = "https://github.example.com/api/v3/"
 - A trailing slash on `github_api_url` is optional; the server adds one if it is missing
 - The repository URL must match the GitHub Enterprise hostname
 - Non-`github.com` repository URLs require `github_api_url` to be set; the server will reject the configuration otherwise
+- `github_api_url` must use `https`; `http` is accepted only for `localhost` and loopback addresses
+- Every client token for the endpoint is sent to `github_api_url`. A `github.com` repository may use a host other than `api.github.com`, such as an API proxy, but the server logs a warning at startup
 - Endpoints targeting the same GitHub Enterprise instance share a single authenticator and cache for efficiency
 
 ## Authentication Caching
