@@ -34,5 +34,5 @@ Anchor LFS is a lightweight, standalone [Git LFS](https://git-lfs.com/) server w
 ## Quick Links
 
 - [Source Code](https://github.com/refringe/anchor-lfs)
-- [License (AGPL-3.0)](https://github.com/refringe/anchor-lfs/blob/master/LICENSE)
+- [License (AGPL-3.0)](https://github.com/refringe/anchor-lfs/blob/main/LICENSE)
 - [Report an Issue](https://github.com/refringe/anchor-lfs/issues)

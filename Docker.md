@@ -11,9 +11,18 @@ Releases publish an image for `linux/amd64` and `linux/arm64` to `ghcr.io/refrin
 | `0.1.4` | Exactly that release |
 | `0.1` | The newest `0.1.x` release |
 | `1` | The newest `1.x.y` release (from `1.0.0` onwards) |
-| `latest` | The newest release |
+| `latest` | The highest version released so far |
 
 Git tags have a `v` prefix (`v0.1.4`); image tags do not. The Compose file uses `latest`. In production, pin a minor version such as `0.1` to receive fixes without unexpected changes, and move to the next one deliberately (see [Upgrades](Operations#upgrades)).
+
+### Verifying an Image
+
+Images released after `0.1.4` carry a software bill of materials (SBOM), full build provenance, and a GitHub attestation signed by the release workflow. Check the attestation with the [GitHub CLI](https://cli.github.com/), and list the SBOM's packages with Docker:
+
+```bash
+gh attestation verify oci://ghcr.io/refringe/anchor-lfs:latest --repo refringe/anchor-lfs
+docker buildx imagetools inspect ghcr.io/refringe/anchor-lfs:latest --format '{{ json .SBOM }}'
+```
 
 ## Docker Compose (Recommended)
 

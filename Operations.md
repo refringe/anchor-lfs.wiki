@@ -63,6 +63,7 @@ Release images and their tags are listed under [Published Images](Docker#publish
 2. [Back up](#backup) the data directory
 3. Upgrade:
    - **Published image**: change the tag if needed, then `docker compose pull && docker compose up -d`
+   - **Release binary**: [download and check](Installation#downloading-a-release) the new archive, replace the binary and restart the service
    - **Your own build**: `git fetch --tags && git checkout v0.1.4`, then `make docker-build && docker compose up -d`, or `make build` and restart the service
 4. Check that `curl http://localhost:5420/health` reports the new version and `/ready` returns `200`
 
