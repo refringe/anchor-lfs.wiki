@@ -16,6 +16,23 @@ All transfer URLs (download, upload, verify) are signed with HMAC-SHA256 to prev
 
 The URL a request arrived at starts with `base_url` when it is set. Without `base_url`, it is built from the `Host` header, or from `X-Forwarded-Proto` and `X-Forwarded-Host` sent by a peer in `trusted_proxies`, so transfer requests must reach the server with the same values as the batch request that issued them.
 
+### Signed URLs Are Bearer Credentials
+
+A signed URL needs no other credentials: whoever holds it can use it until it expires. It works only for its operation, its object and the server address it was issued for, but it is not tied to a user or a client IP address, the same as the transfer URLs GitHub issues for its own LFS storage. The signature is checked when a transfer starts, so an upload or download that starts before the expiry finishes even if it runs past it.
+
+Signed URLs can show up in:
+
+- **Reverse proxy access logs**, which usually record the full request line, `sig` included. Anchor LFS's own access log records only the path
+- **Git LFS debug output**: `GIT_TRACE=1` and `GIT_CURL_VERBOSE=1` print them, so treat a shared trace as sensitive until `url_expiry` has passed
+
+To limit the exposure:
+
+- Lower `url_expiry` (default 10 minutes). Git LFS asks for a new URL when one has expired before its transfer starts, so a shorter expiry mostly costs extra batch requests
+- Restrict who can read proxy logs, or log without the query string (with Nginx, use `$uri` instead of `$request` in the `log_format`)
+- [Rotate the signing key](Operations#rotating-the-signing-key) to revoke every outstanding URL at once
+
+Batch, lock and download responses send `Cache-Control: no-store`, so a caching proxy does not keep signed URLs or objects. Presigned S3 URLs follow the same rules: they expire after `url_expiry`, and rotating the S3 credentials revokes them.
+
 ### Configuration
 
 ```toml

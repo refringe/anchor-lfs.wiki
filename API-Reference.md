@@ -187,8 +187,9 @@ Download an LFS object. Not rate limited. Requires a valid HMAC signature on the
 **Features:**
 
 - **Range requests**: Supports the `Range` header for resumable downloads (when using local storage)
-- **ETags**: Returns the OID as the `ETag` header for caching
+- **ETags**: Returns the OID as the `ETag` header; a request with a matching `If-None-Match` gets `304 Not Modified`
 - **Content-Type**: `application/octet-stream`
+- **Cache-Control**: `no-store`, as on every JSON response, so caching proxies do not keep objects or signed URLs
 
 **URL Parameters:**
 
