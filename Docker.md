@@ -97,6 +97,21 @@ The Compose file sets no memory limit. Local storage streams uploads to disk, bu
       - GOMEMLIMIT=900MiB
 ```
 
+### Metrics
+
+To collect [metrics](Running-the-Server#metrics), have the server listen for them on every interface inside the container, and publish the port on loopback only:
+
+```yaml
+    ports:
+      - "5420:5420"
+      - "127.0.0.1:9420:9420"
+    environment:
+      - ANCHOR_LFS_LISTEN=:5420
+      - ANCHOR_LFS_METRICS_ADDRESS=:9420
+```
+
+A Prometheus container on the same Compose network can scrape `anchor-lfs:9420` without the port being published. The metrics have no authentication, so never publish the port on a public interface.
+
 ### Makefile Shortcuts
 
 | Command | Description |

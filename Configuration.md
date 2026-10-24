@@ -27,6 +27,7 @@ data_directory = "./data"
 log_format = "json"
 log_level = "info"
 #access_log = true
+#metrics_address = "127.0.0.1:9420"
 #base_url = "https://lfs.example.com"
 #trusted_proxies = ["127.0.0.0/8", "::1/128", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
 #max_upload_size = 5368709120
@@ -44,6 +45,7 @@ log_level = "info"
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `listen_address` | string | `:5420` | Address and port the server binds to. Use `:5420` to listen on all interfaces, or `127.0.0.1:5420` to restrict to localhost. |
+| `metrics_address` | string | _(off)_ | Address and port that serve [Prometheus metrics](Running-the-Server#metrics) at `GET /metrics`, such as `127.0.0.1:9420`. Must use a different port from `listen_address`. The metrics have no authentication, so bind them to loopback or a private network. |
 | `data_directory` | string | `./data` | Path where local objects, lock state, and the signing key are stored. |
 | `log_format` | string | `json` | Log output format: `json` writes one JSON object per line to stderr, for log collectors; `console` writes human-readable lines, coloured only when stderr is a terminal. |
 | `log_level` | string | `info` | Lowest level logged: `debug`, `info`, `warn` or `error`. |
@@ -148,6 +150,7 @@ Every global option except the deprecated `additional_logging`, and every storag
 |----------|-----------|
 | `ANCHOR_LFS_CONFIG` | Config file path (default: `config.toml`); `--config` takes precedence |
 | `ANCHOR_LFS_LISTEN` | `options.listen_address` |
+| `ANCHOR_LFS_METRICS_ADDRESS` | `options.metrics_address` |
 | `ANCHOR_LFS_DATA_DIR` | `options.data_directory` |
 | `ANCHOR_LFS_LOG_FORMAT` | `options.log_format` |
 | `ANCHOR_LFS_LOG_LEVEL` | `options.log_level` |
@@ -194,6 +197,7 @@ The server validates the entire configuration at startup. If anything is wrong, 
 - Environment variable overrides must be usable: `ANCHOR_LFS_MAX_UPLOAD_SIZE` a positive number of bytes; `ANCHOR_LFS_RATE_LIMIT_TOKENS` a positive whole number; `ANCHOR_LFS_ACCESS_LOG`, `ANCHOR_LFS_S3_PRESIGNED_URLS` and `ANCHOR_LFS_S3_FORCE_PATH_STYLE` `true` or `false`
 - `log_format` must be `"json"` or `"console"`, and `log_level` one of `"debug"`, `"info"`, `"warn"` or `"error"`
 - `max_upload_size` must be positive
+- `metrics_address` must be a host and numeric port, such as `127.0.0.1:9420`, on a different port from `listen_address`
 - `trusted_proxies` entries must be IP addresses or CIDR ranges
 - At least one endpoint must be configured
 - Endpoint paths must start with `/` and be clean: no trailing slash, empty segments, or dot segments

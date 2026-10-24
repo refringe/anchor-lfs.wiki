@@ -138,6 +138,10 @@ WriteTimeout:      (none; supports large transfers)
 
 Uploads are streamed directly to storage without in-memory buffering, preventing memory exhaustion from large files.
 
+### Metrics Endpoint
+
+The optional [metrics endpoint](Running-the-Server#metrics) has no authentication, and it shows endpoint paths, request rates and free disk space. It is served only on `metrics_address`, never on `listen_address`, so bind that to loopback or a private network and keep it out of the reverse proxy.
+
 ## Reverse Proxy Security
 
 When running behind a reverse proxy:

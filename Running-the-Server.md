@@ -159,6 +159,61 @@ spec:
           port: 5420
 ```
 
+## Metrics
+
+Set [`metrics_address`](Configuration#option-reference) to serve [Prometheus](https://prometheus.io/) metrics at `GET /metrics` on a second address, separate from the Git LFS port:
+
+```toml
+[options]
+metrics_address = "127.0.0.1:9420"
+```
+
+Metrics are off by default, and `/metrics` is never served on `listen_address`. Once the port is bound, the server logs `serving metrics` with its address.
+
+> [!WARNING]
+> The metrics endpoint has no authentication, and it shows the endpoint paths, request counts and free disk space. Bind it to loopback or to a private network that only your Prometheus server can reach.
+
+Add the address to the Prometheus scrape configuration:
+
+```yaml
+scrape_configs:
+  - job_name: anchor-lfs
+    static_configs:
+      - targets: ["127.0.0.1:9420"]
+```
+
+| Metric | Type | Labels | Description |
+|--------|------|--------|-------------|
+| `anchor_lfs_http_requests_total` | counter | `route`, `code` | Requests handled, by route and status code. Rate-limited requests have `code="429"` |
+| `anchor_lfs_http_request_duration_seconds` | histogram | `route` | Time taken to handle requests, in buckets from 5 ms to 5 minutes |
+| `anchor_lfs_http_request_body_bytes_total` | counter | `route` | Request body bytes read, including uploads through the server |
+| `anchor_lfs_http_response_body_bytes_total` | counter | `route` | Response body bytes written, including downloads through the server |
+| `anchor_lfs_storage_available_bytes` | gauge | | Free space on the filesystem that holds the data directory (local storage only) |
+| `anchor_lfs_auth_cache_requests_total` | counter | `result` | GitHub authentications answered from the cache (`hit`) or by asking GitHub (`miss`); present when an endpoint uses `github` authentication |
+| `anchor_lfs_build_info` | gauge | `version`, `commit` | Always `1`, labelled with the running version and commit |
+
+The standard `go_*` and `process_*` metrics for the Go runtime and the process (memory, CPU, open files) are included too.
+
+`route` is the route pattern a request matched, not its path: for example `POST /org/repo/objects/batch` or `GET /org/repo/objects/{oid}`. Each endpoint therefore has a fixed set of series, and requests to unknown paths are counted under `route="/"`. Durations and byte counts are recorded when a request finishes, so a long transfer is counted all at once.
+
+With S3 storage and `s3_presigned_urls` on (the default), clients transfer objects directly to and from the bucket, so those bytes are not in these metrics. Use the storage provider's bucket metrics for them.
+
+Example queries:
+
+```promql
+# Requests per second by status code
+sum by (code) (rate(anchor_lfs_http_requests_total[5m]))
+
+# Download throughput through the server for /org/repo, in bytes per second
+rate(anchor_lfs_http_response_body_bytes_total{route="GET /org/repo/objects/{oid}"}[5m])
+
+# 95th percentile batch API latency for /org/repo
+histogram_quantile(0.95, sum by (le) (rate(anchor_lfs_http_request_duration_seconds_bucket{route="POST /org/repo/objects/batch"}[5m])))
+
+# Local storage runs out within a week at the last day's rate
+predict_linear(anchor_lfs_storage_available_bytes[1d], 7 * 86400) < 0
+```
+
 ## Logging
 
 By default, Anchor LFS writes JSON logs to stderr at `info` level, with one line per request:
