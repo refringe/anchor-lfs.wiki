@@ -175,6 +175,8 @@ export ANCHOR_LFS_S3_ACCESS_KEY_ID=your-key
 export ANCHOR_LFS_S3_SECRET_ACCESS_KEY=your-secret
 ```
 
+`ANCHOR_LFS_S3_ACCESS_KEY_ID_FILE` and `ANCHOR_LFS_S3_SECRET_ACCESS_KEY_FILE` read the credentials from files instead, such as Docker secrets (see [Secrets from Files](Configuration#secrets-from-files)).
+
 ### When to Use S3 Storage
 
 - Large deployments with many or very large objects

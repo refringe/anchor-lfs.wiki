@@ -56,6 +56,11 @@ services:
       - ./config.toml:/app/config.toml:ro
     environment:
       - ANCHOR_LFS_LISTEN=:5420
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     # Keep above shutdown_timeout (default 30s).
     stop_grace_period: 45s
@@ -66,7 +71,8 @@ services:
 - **Image** is the newest [published release](#published-images); `curl http://localhost:5420/health` reports its version
 - **Config file** is mounted read-only (`:ro`) at `/app/config.toml`. Validate it with `docker compose run --rm anchor-lfs check`
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
-- The container runs as a non-root `anchor` user (uid 100, gid 101)
+- The container runs as a non-root `anchor` user (uid 100, gid 101) on a read-only root filesystem, with every Linux capability dropped and `no-new-privileges` set. The server writes only to `/app/data`
+- **Port** `5420` is published on every host interface. When a reverse proxy on the same host fronts the server, publish it on loopback only (`"127.0.0.1:5420:5420"`), because Docker's published ports bypass host firewalls such as `ufw`
 - The container automatically restarts unless explicitly stopped
 - `stop_grace_period: 45s` gives in-flight transfers time to finish when the container stops. Docker otherwise kills it after 10 seconds; keep the value above [`shutdown_timeout`](Running-the-Server#graceful-shutdown) (default 30s)
 - The image has a `HEALTHCHECK` that runs `anchor-lfs healthcheck` every 30 seconds, so `docker ps` shows `healthy` once the data directory and storage pass the [readiness check](Running-the-Server#health-and-readiness), and `unhealthy` if either stops working
@@ -80,6 +86,16 @@ mkdir -p data && sudo chown 100:101 data
 ```
 
 Docker Desktop on macOS and Windows maps file ownership on bind mounts, so this step is only needed on Linux hosts.
+
+### Resource Limits
+
+The Compose file sets no memory limit. Local storage streams uploads to disk, but each upload proxied to S3 (`s3_presigned_urls = false`) holds one part in memory: 8 MiB, or `max_upload_size / 10,000` if that is larger. Git LFS sends up to 8 objects at once per client, so size the limit for the most uploads you expect at the same time. To set one, add `mem_limit` to the service and `GOMEMLIMIT`, about 10% lower, to its `environment`, so the Go runtime frees memory before the container reaches the limit:
+
+```yaml
+    mem_limit: 1g
+    environment:
+      - GOMEMLIMIT=900MiB
+```
 
 ### Makefile Shortcuts
 
@@ -120,6 +136,9 @@ docker run -d \
   -p 5420:5420 \
   -v $(pwd)/data:/app/data \
   -v $(pwd)/config.toml:/app/config.toml:ro \
+  --read-only \
+  --cap-drop ALL \
+  --security-opt no-new-privileges:true \
   --restart unless-stopped \
   --stop-timeout 45 \
   ghcr.io/refringe/anchor-lfs:latest
@@ -144,18 +163,34 @@ services:
       - ANCHOR_LFS_STORAGE_BACKEND=s3
       - ANCHOR_LFS_S3_BUCKET=my-lfs-bucket
       - ANCHOR_LFS_S3_REGION=us-east-1
-      - ANCHOR_LFS_S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
-      - ANCHOR_LFS_S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
+      - ANCHOR_LFS_S3_ACCESS_KEY_ID_FILE=/run/secrets/s3_access_key_id
+      - ANCHOR_LFS_S3_SECRET_ACCESS_KEY_FILE=/run/secrets/s3_secret_access_key
+    secrets:
+      - s3_access_key_id
+      - s3_secret_access_key
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     stop_grace_period: 45s
+
+secrets:
+  s3_access_key_id:
+    file: ./secrets/s3_access_key_id
+  s3_secret_access_key:
+    file: ./secrets/s3_secret_access_key
 ```
 
-Store credentials in a `.env` file alongside your `docker-compose.yml`:
+Put each credential alone in its own file under `secrets/` (a trailing newline is ignored), then make the files readable only by the container user:
 
 ```bash
-S3_ACCESS_KEY_ID=your-access-key
-S3_SECRET_ACCESS_KEY=your-secret-key
+chmod 600 secrets/*
+sudo chown 100:101 secrets/*  # Linux hosts only
 ```
+
+Compose mounts the files read-only under `/run/secrets`, so, unlike values in `environment` or a `.env` file, the credentials do not appear in `docker inspect`. `ANCHOR_LFS_SIGNING_KEY_FILE` works the same way for a configured signing key (see [Secrets from Files](Configuration#secrets-from-files)).
 
 ## Docker Compose with a Reverse Proxy
 

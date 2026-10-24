@@ -172,6 +172,10 @@ Every global option except the deprecated `additional_logging`, and every storag
 | `ANCHOR_LFS_S3_PRESIGNED_URLS` | `storage.s3_presigned_urls` |
 | `ANCHOR_LFS_S3_FORCE_PATH_STYLE` | `storage.s3_force_path_style` |
 
+### Secrets from Files
+
+`ANCHOR_LFS_SIGNING_KEY_FILE`, `ANCHOR_LFS_S3_ACCESS_KEY_ID_FILE` and `ANCHOR_LFS_S3_SECRET_ACCESS_KEY_FILE` name a file that holds the value of the variable without the `_FILE` suffix, such as a [Compose secret](Docker#docker-compose-with-s3-storage) mounted under `/run/secrets`. Whitespace around the value is ignored. Setting both forms of one variable, or naming a file that is missing, unreadable or empty, stops startup with an error.
+
 ### Precedence Order
 
 1. Environment variables (highest priority)

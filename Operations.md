@@ -73,10 +73,10 @@ To roll back, deploy the previous version the same way. An option added in the n
 
 Anyone holding the signing key can create transfer URLs for any object on any endpoint, so replace it if it may have leaked.
 
-**Configured key** (`signing_key` or `ANCHOR_LFS_SIGNING_KEY`):
+**Configured key** (`signing_key`, `ANCHOR_LFS_SIGNING_KEY` or `ANCHOR_LFS_SIGNING_KEY_FILE`):
 
 1. Generate a new key: `openssl rand -hex 32`
-2. Put it in the configuration or environment in place of the old one
+2. Put it in the configuration, environment or key file in place of the old one
 3. Restart the server
 
 **Auto-generated key**:

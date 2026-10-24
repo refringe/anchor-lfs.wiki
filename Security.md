@@ -31,7 +31,7 @@ The URL a request arrived at starts with `base_url` when it is set. Without `bas
 ### Signing Key Management
 
 - **Auto-generated**: If no `signing_key` is configured, a random 32-byte key is generated at startup and saved to `<data_directory>/signing.key` so it persists across restarts
-- **Manual**: Generate a key with `openssl rand -hex 32` and set it in the config or via `ANCHOR_LFS_SIGNING_KEY`
+- **Manual**: Generate a key with `openssl rand -hex 32` and set it in the config, via `ANCHOR_LFS_SIGNING_KEY`, or in a file named by `ANCHOR_LFS_SIGNING_KEY_FILE`
 - **Minimum size**: 32 bytes (64 hex characters)
 - **Memory safety**: Signing key material is zeroed in memory during graceful shutdown
 - **Rotation**: See [Rotating the Signing Key](Operations#rotating-the-signing-key)
