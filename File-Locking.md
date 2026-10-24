@@ -80,12 +80,14 @@ Lock list and verify responses support cursor-based pagination:
 
 ## Path Validation
 
-Lock paths are validated to ensure security:
+Git LFS sends each lock path relative to the repository root, with `/` between directories. The server answers `422` to a lock request whose path breaks these rules:
 
-- Must be valid relative paths
-- Cannot contain path traversal sequences (`..`)
-- Cannot be absolute paths
-- Cannot contain null bytes or other unsafe characters
+- Must be a relative path in valid UTF-8, with `/` between directories
+- Rejects empty, `.` and `..` elements, so a leading or trailing `/`, `//`, `./` and traversal are all refused
+- Rejects null bytes
+- Allows backslashes, colons and Windows reserved names such as `CON`, which Git allows in file names on Linux and macOS
+
+The rules are the same whichever operating system the server runs on.
 
 ## Next Steps
 
