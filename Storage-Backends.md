@@ -102,6 +102,18 @@ lfs/org_repo/<oid[0:2]>/<oid[2:4]>/<full-oid>
 
 With `s3_prefix = ""`, the same object is at `org_repo/<oid[0:2]>/<oid[2:4]>/<full-oid>`.
 
+### Upgrading from v0.1.x
+
+Before v0.2.0, an empty `s3_prefix` meant `lfs/`, and a prefix was joined to the endpoint name exactly as written. Check `s3_prefix` (and `ANCHOR_LFS_S3_PREFIX`) before upgrading:
+
+- **`s3_prefix = ""`**: v0.2.0 reads and writes at the bucket root, so every existing object returns `404`. Set `s3_prefix = "lfs/"` to keep using them.
+- **A prefix without a trailing `/`**, such as `"lfs"`: v0.2.0 refuses to start. The old keys (`lfsorg_repo/...`) cannot be expressed as a prefix, so move each endpoint's objects, then set `s3_prefix = "lfs/"`:
+  ```bash
+  aws s3 mv --recursive s3://my-lfs-bucket/lfsorg_repo/ s3://my-lfs-bucket/lfs/org_repo/
+  ```
+
+No `s3_prefix` at all, or one that already ends with `/`, needs no change.
+
 ### Presigned URLs
 
 When `s3_presigned_urls` is enabled (the default), the server generates presigned URLs during batch negotiation. Clients then upload to and download from S3 directly, bypassing the Anchor LFS server for data transfer. This significantly reduces bandwidth and load on the server.
