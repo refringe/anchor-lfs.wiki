@@ -70,6 +70,13 @@ services:
 
 - **Image** is the newest [published release](#published-images); `curl http://localhost:5420/health` reports its version
 - **Config file** is mounted read-only (`:ro`) at `/app/config.toml`. Validate it with `docker compose run --rm anchor-lfs check`
+- To mount the config file at another path, name it with `ANCHOR_LFS_CONFIG`, not `--config`. The `HEALTHCHECK` runs as a separate process that sees the container's environment but not the server's arguments, so with `--config` it still reads `/app/config.toml` and the container turns `unhealthy`:
+  ```yaml
+      volumes:
+        - ./config.toml:/etc/anchor-lfs/config.toml:ro
+      environment:
+        - ANCHOR_LFS_CONFIG=/etc/anchor-lfs/config.toml
+  ```
 - **Data directory** is mounted at `/app/data` for persistent storage (objects, locks, signing key)
 - The container runs as a non-root `anchor` user (uid 100, gid 101) on a read-only root filesystem, with every Linux capability dropped and `no-new-privileges` set. The server writes only to `/app/data`
 - **Port** `5420` is published on every host interface. When a reverse proxy on the same host fronts the server, publish it on loopback only (`"127.0.0.1:5420:5420"`), because Docker's published ports bypass host firewalls such as `ufw`

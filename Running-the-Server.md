@@ -139,7 +139,7 @@ curl http://localhost:5420/ready
 
 The same checks run once at startup, so a missing bucket or wrong credentials stop the server with a `checking storage` error instead of failing the first request.
 
-`anchor-lfs healthcheck` calls `/ready` on the configured listen address over loopback and exits `0` when the server is ready or `1` otherwise. It reads the same config file and environment variables as the server, and the Docker image uses it as its `HEALTHCHECK`.
+`anchor-lfs healthcheck` calls `/ready` on the configured listen address over loopback and exits `0` when the server is ready or `1` otherwise. It reads the config file and environment variables the same way as the server, so give it the same `--config` (or `ANCHOR_LFS_CONFIG`). The Docker image uses it as its `HEALTHCHECK`, which sees `ANCHOR_LFS_CONFIG` but not the server's `--config` (see [Docker](Docker#key-points)).
 
 For Kubernetes, use `/health` as the liveness probe and `/ready` as the readiness probe, and allow time for a [graceful shutdown](#graceful-shutdown):
 
