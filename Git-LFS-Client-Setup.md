@@ -69,7 +69,7 @@ When GitHub authentication is enabled on the endpoint, Git LFS needs credentials
 
 ### Token Permissions
 
-- **Classic token**: the `repo` scope.
+- **Classic token**: the `repo` scope, or `public_repo` to upload to public repositories only.
 - **Fine-grained token**: under **Repository access**, include the repository. Under **Repository permissions**, set **Contents** to **Read-only** to download from a private endpoint, or **Read and write** to upload and lock files. GitHub adds **Metadata: Read-only**, which the server needs to look up the repository.
 
 If the organisation enforces SAML single sign-on, authorise the token for it, or the server answers `403`.

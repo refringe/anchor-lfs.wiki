@@ -20,15 +20,17 @@ authentication = "github"
 **How it works:**
 
 1. The Git LFS client sends a Personal Access Token as the Basic Auth password
-2. Anchor LFS calls the GitHub API to check the user's permissions on the repository
-3. Download operations require **pull** permission
-4. Upload operations require **push** permission
+2. Anchor LFS asks the GitHub API for the token owner's role on the repository
+3. Download operations require **pull** permission, and on a private repository a token that can read its contents
+4. Upload and lock operations require **push** permission and a token that can write the repository's contents
+
+GitHub reports the owner's role whatever the token itself allows, so the server also checks the token with a request that changes nothing: it lists one commit to check reading, and creates an empty blob, which GitHub always rejects, to check writing. A read-only token, a fine-grained token that does not include the repository, or a classic token without the scope below is refused with `403`, as is any upload or lock on an archived repository.
 
 **Token requirements:**
 
 The PAT must have access to the repository configured in the endpoint's `url` field:
 
-- **Classic token**: the `repo` scope
+- **Classic token**: the `repo` scope, or `public_repo` to upload to public repositories only
 - **Fine-grained token**: the repository under **Repository access**, and **Contents** set to **Read-only** for downloads or **Read and write** for uploads and locks (GitHub adds the **Metadata: Read-only** permission the server needs)
 
 The Basic Auth username is ignored. Locks belong to the token's GitHub login, whatever username the client sends.
@@ -75,7 +77,7 @@ visibility = "private"
 
 ## Permissions
 
-Each request needs the GitHub repository permission below. Signed transfer URLs (`GET` and `PUT /objects/{oid}`, `POST /objects/verify`) take no credentials, because the batch request that issued them was already checked.
+Each request needs the GitHub repository permission below, from a token that may read (pull on a private repository) or write (push) the repository's contents. Signed transfer URLs (`GET` and `PUT /objects/{oid}`, `POST /objects/verify`) take no credentials, because the batch request that issued them was already checked.
 
 | Request | Public endpoint | Private endpoint |
 |---------|-----------------|------------------|
@@ -120,9 +122,9 @@ auth_cache_ttl = "60s"
 ```
 
 - **Default TTL**: 60 seconds
-- A lookup makes two GitHub API calls: the repository, for the token's permissions, and the user, for the login that owns locks
-- Cache entries are keyed by a hash of the token and the endpoint, and hold both the download and the upload permission, so one lookup serves every batch and lock request for that token and endpoint
-- Concurrent requests with the same token for the same endpoint share one lookup
+- A lookup makes two GitHub API calls: the repository, for the owner's role, and the user, for the login that owns locks. The first upload or lock request adds one call to check the token can write, and the first download from a private repository one to check it can read
+- Cache entries are keyed by a hash of the token and the endpoint, and hold the download and upload permissions with the token checks, so one lookup serves every batch and lock request for that token and endpoint
+- Concurrent requests with the same token for the same endpoint share one lookup and one token check
 - A background goroutine periodically sweeps expired entries
 - Denials are cached, including a token that GitHub reports cannot see the repository (`403` or `404`)
 - Invalid tokens (`401`) are cached for 10 seconds, or `auth_cache_ttl` if that is shorter, so a client retrying a bad token reaches GitHub at most once every 10 seconds
@@ -136,7 +138,7 @@ When caching is enabled, permission changes on GitHub may take up to `auth_cache
 | GitHub API response | Anchor LFS response |
 |---------------------|---------------------|
 | `401` (bad or expired token) | `401` and the client asks for credentials again |
-| `403` or `404` (token cannot see the repository, or is not authorised for the organisation's SAML SSO) | `403` "insufficient permissions" |
+| `403` or `404` (token cannot see the repository, cannot read or write its contents, or is not authorised for the organisation's SAML SSO) | `403` "insufficient permissions" |
 | Rate limit (`403` with `X-RateLimit-Remaining: 0`, a secondary rate limit, or `429`) | `429` with `Retry-After` (at most one hour); Git LFS waits and retries |
 | `5xx` or no response | `502` "authentication service unavailable" |
 

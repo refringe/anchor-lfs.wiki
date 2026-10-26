@@ -159,6 +159,7 @@ See [[Reverse Proxy]] for detailed proxy configuration.
 
 - GitHub Personal Access Tokens are never logged or stored
 - Auth cache entries are keyed by a hash of the token (not the token itself)
+- Each token is checked for its own contents permission, not only its owner's role, so a read-only or narrowly scoped token cannot upload, take locks or read a private repository it was not granted
 - Transient authentication failures (network errors) are not cached, preventing permanent lockouts from temporary issues
 - The shared HTTP client for GitHub API calls uses a 10-second timeout
 

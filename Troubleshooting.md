@@ -100,6 +100,8 @@ When using S3 storage, both `s3_bucket` and `s3_region` are required.
 ### 403 Forbidden ("insufficient permissions")
 
 - Uploads need a GitHub PAT with **push** (write) permission on the repository; downloads from a private endpoint need **pull** (read)
+- The token itself must be allowed to write for uploads and locks, and to read for private downloads, even when your role allows more: a fine-grained token needs **Contents: Read and write** (or **Read-only** to download), and a classic token the `repo` scope (`public_repo` for public repositories)
+- Uploads and locks on an archived repository are refused
 - A token that cannot see the repository at all gets this error too. Check the endpoint's `url` names the right repository and the token has been granted access to it (fine-grained tokens list their repositories explicitly)
 - If the organisation uses SAML single sign-on, authorise the token for the organisation in your GitHub token settings
 - Denials are cached for `auth_cache_ttl`, so a permission fix can take that long to apply
