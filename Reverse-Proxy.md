@@ -33,7 +33,7 @@ Your reverse proxy must set these headers, and its address must be in `trusted_p
 
 The server honours `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` only when the connection comes from an address in `trusted_proxies`, and removes them from every other request. By default this is loopback and the private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), which covers a proxy on the same host, in the same Docker network, or on the LAN. A client connecting directly from a public address therefore cannot spoof the headers.
 
-The client IP used for rate limiting and logging is the rightmost `X-Forwarded-For` address that is not itself in `trusted_proxies`. With the default ranges, clients on your private network look like proxies too, so all of them share the proxy's address and rate limit. To tell them apart, list only your proxy:
+The client IP used for rate limiting and logging is the rightmost `X-Forwarded-For` address that is not itself in `trusted_proxies`, or the leftmost address when all of them are, so clients on your private network are told apart with the default ranges. Those clients count as trusted proxies too, though, so each can pick the address it is rate limited under by sending its own `X-Forwarded-For`. To prevent that, list only your proxy:
 
 ```toml
 [options]
