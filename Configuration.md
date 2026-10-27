@@ -100,7 +100,7 @@ authentication = "github"
 |-------|----------|-------------|
 | `name` | Yes | A human-readable name for the endpoint (used in logs). |
 | `url` | Yes | The GitHub repository URL (e.g., `https://github.com/org/repo`). Must contain exactly `org/repo` in the path. |
-| `endpoint` | Yes | The URL path prefix where this endpoint is served (e.g., `/org/repo` or `/org/repo.js`). Must start with `/` and have no trailing slash, empty segments (`//`), or dot segments (`.`, `..`). Segments may contain letters, digits, `.`, `_` and `-`, and the path may not start with `/.`. Must be unique across all endpoints, including its storage directory name (the path without its leading slash, with `/` replaced by `_`, compared ignoring case). Cannot use the reserved paths `/health`, `/ready`, `/locks` and `/signing.key`. |
+| `endpoint` | Yes | The URL path prefix where this endpoint is served (e.g., `/org/repo` or `/org/repo.js`). Must start with `/` and have no trailing slash, empty segments (`//`), or dot segments (`.`, `..`). Segments may contain letters, digits, `.`, `_` and `-`, and the path may not start with `/.` or end with `.`. Must be unique across all endpoints, including its storage directory name (the path without its leading slash, with `/` replaced by `_`, compared ignoring case). Cannot use the reserved paths `/health`, `/ready`, `/locks` and `/signing.key`. |
 | `visibility` | Yes | `"public"` or `"private"`. Public endpoints allow anonymous downloads; private endpoints require authentication for all operations. |
 | `authentication` | Yes | `"github"` or `"none"`. See [[Authentication]] for details. |
 | `github_api_url` | No | GitHub Enterprise API URL (e.g., `https://github.example.com/api/v3/`). Required when the repository URL is not on `github.com`. Must use `https`, except on `localhost` and loopback addresses. Every client token for the endpoint is sent to this host. |
@@ -203,7 +203,7 @@ The server validates the entire configuration at startup. If anything is wrong, 
 - Endpoint paths must start with `/` and be clean: no trailing slash, empty segments, or dot segments
 - Endpoint paths must be unique and not use the reserved paths `/health`, `/ready`, `/locks` and `/signing.key` (the last two compared ignoring case)
 - Endpoint paths must map to unique storage directories: `/org/repo` and `/org_repo` both map to `org_repo`, and `/Org/Repo` collides with `/org/repo` because names are compared ignoring case
-- Endpoint path segments may contain only letters, digits, `.`, `_` and `-`, and the path may not start with `/.`
+- Endpoint path segments may contain only letters, digits, `.`, `_` and `-`, and the path may not start with `/.` or end with `.`
 - Authentication must be `"github"` or `"none"`
 - Visibility must be `"public"` or `"private"`
 - Private endpoints require authentication `"github"`

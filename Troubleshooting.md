@@ -56,7 +56,7 @@ The endpoint path conflicts with a reserved server path (`/health` or `/ready`),
 
 ### "path may only contain letters, digits"
 
-An endpoint path segment contains a character other than letters, digits, `.`, `_` and `-`, or the path starts with `/.`. A path that mirrors the Git remote, such as `/org/repo.git/info/lfs`, is allowed.
+An endpoint path segment contains a character other than letters, digits, `.`, `_` and `-`, or the path starts with `/.` or ends with `.`. A path that mirrors the Git remote, such as `/org/repo.git/info/lfs`, is allowed.
 
 ### "URL is not a github.com URL; set github_api_url for GitHub Enterprise"
 
