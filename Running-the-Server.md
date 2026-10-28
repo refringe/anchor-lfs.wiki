@@ -219,8 +219,10 @@ predict_linear(anchor_lfs_storage_available_bytes[1d], 7 * 86400) < 0
 By default, Anchor LFS writes JSON logs to stderr at `info` level, with one line per request:
 
 ```json
-{"level":"info","request_id":"a1b2c3d4e5f60718","method":"POST","path":"/org/repo/objects/batch","status":200,"duration":0.078,"bytes":54,"ip":"203.0.113.7","time":"2026-10-20T21:27:41-04:00","message":"request"}
+{"level":"info","request_id":"a1b2c3d4e5f60718","method":"POST","path":"/org/repo/objects/batch","status":200,"duration":3.275292,"bytes":54,"ip":"203.0.113.7","time":"2026-10-20T21:27:41-04:00","message":"request"}
 ```
+
+`duration` is the time taken to handle the request in milliseconds, and `bytes` is the size of the response body.
 
 At startup the server logs the absolute path of the configuration file it loaded (`starting anchor-lfs`), its main limits and timeouts (`settings`), and the address it is listening on once the port is bound (`listening`). If the port is in use, it logs `listening` at `fatal` with the error and exits.
 
