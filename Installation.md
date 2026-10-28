@@ -59,7 +59,7 @@ After building, print the embedded version info (no config file needed):
 
 ```bash
 ./bin/anchor-lfs version
-# anchor-lfs v0.1.4 (commit abc1234, built 2026-01-01T00:00:00Z)
+# anchor-lfs v0.2.0 (commit abc1234, built 2026-01-01T00:00:00Z)
 ```
 
 `./bin/anchor-lfs help` lists the commands, and `./bin/anchor-lfs check` validates your `config.toml`. A running server also reports its version at the root endpoint:
@@ -67,7 +67,7 @@ After building, print the embedded version info (no config file needed):
 ```bash
 ./bin/anchor-lfs &
 curl -s http://localhost:5420/ | jq .
-# {"version": "v0.1.4"}
+# {"version": "v0.2.0"}
 ```
 
 ## Next Steps

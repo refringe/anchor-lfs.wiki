@@ -30,7 +30,7 @@ Returns `200` with the server version whenever the process is running; use it as
 ```json
 {
   "status": "ok",
-  "version": "v0.1.4"
+  "version": "v0.2.0"
 }
 ```
 
@@ -71,7 +71,7 @@ Returns version information. Not rate limited.
 
 ```json
 {
-  "version": "v0.1.4"
+  "version": "v0.2.0"
 }
 ```
 

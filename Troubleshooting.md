@@ -301,7 +301,7 @@ Git LFS prints the response headers when run with `GIT_TRACE=1 GIT_CURL_VERBOSE=
 
 ```bash
 curl http://localhost:5420/health
-# {"status":"ok","version":"v0.1.4"}
+# {"status":"ok","version":"v0.2.0"}
 curl http://localhost:5420/ready
 # {"status":"ready"}
 ```

@@ -64,7 +64,7 @@ Release images and their tags are listed under [Published Images](Docker#publish
 3. Upgrade:
    - **Published image**: change the tag if needed, then `docker compose pull && docker compose up -d`
    - **Release binary**: [download and check](Installation#downloading-a-release) the new archive, replace the binary and restart the service
-   - **Your own build**: `git fetch --tags && git checkout v0.1.4`, then `make docker-build && docker compose up -d`, or `make build` and restart the service
+   - **Your own build**: `git fetch --tags && git checkout v0.2.0`, then `make docker-build && docker compose up -d`, or `make build` and restart the service
 4. Check that `curl http://localhost:5420/health` reports the new version and `/ready` returns `200`
 
 To roll back, deploy the previous version the same way. An option added in the newer release is an unknown key to the older one, which then refuses to start, so remove such options from the configuration first. If the release notes mention a change to stored data, restore the backup taken before upgrading.

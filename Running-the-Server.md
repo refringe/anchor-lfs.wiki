@@ -127,7 +127,7 @@ See the [[Docker]] page for Docker and Docker Compose deployment.
 
 ```bash
 curl http://localhost:5420/health
-# {"status":"ok","version":"v0.1.4"}
+# {"status":"ok","version":"v0.2.0"}
 ```
 
 `GET /ready` also checks that the data directory accepts new files and that the storage backend is reachable (for S3, that the bucket exists and the credentials and region can reach it). It answers `200` when both pass, or `503` naming the failed check (`data_directory` or `storage`), with the cause in the server log. Results are cached for 5 seconds.

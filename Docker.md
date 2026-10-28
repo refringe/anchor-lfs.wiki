@@ -8,12 +8,12 @@ Releases publish an image for `linux/amd64` and `linux/arm64` to `ghcr.io/refrin
 
 | Tag | Points at |
 |-----|-----------|
-| `0.1.4` | Exactly that release |
-| `0.1` | The newest `0.1.x` release |
+| `0.2.0` | Exactly that release |
+| `0.2` | The newest `0.2.x` release |
 | `1` | The newest `1.x.y` release (from `1.0.0` onwards) |
 | `latest` | The highest version released so far |
 
-Git tags have a `v` prefix (`v0.1.4`); image tags do not. The Compose file uses `latest`. In production, pin a minor version such as `0.1` to receive fixes without unexpected changes, and move to the next one deliberately (see [Upgrades](Operations#upgrades)).
+Git tags have a `v` prefix (`v0.2.0`); image tags do not. The Compose file uses `latest`. In production, pin a minor version such as `0.2` to receive fixes without unexpected changes, and move to the next one deliberately (see [Upgrades](Operations#upgrades)).
 
 ### Verifying an Image
 
