@@ -59,7 +59,7 @@ An upload still running when the timeout ends is cut off, and the Git LFS client
 
 ### Temporary Files
 
-Uploads to local storage and lock changes are written to a `.tmp-*` file in the destination directory and renamed into place once complete. A server stopped mid-upload leaves that file behind, so the server deletes `.tmp-*` files under the data directory that have not been modified for an hour, at startup and then every hour, and logs how many it removed. A file an upload in progress is still writing is never deleted, however long the upload goes without receiving data.
+Uploads to local storage are written to a `.tmp-*` file in the endpoint's `.tmp` directory, and lock changes to one next to `locks.json`, then renamed into place once complete. A server stopped mid-upload leaves that file behind, so the server deletes `.tmp-*` files that have not been modified for an hour, and logs how many it removed. At startup it checks the whole data directory, and every hour after that it checks the `.tmp` and lock directories. A file an upload in progress is still writing is never deleted, however long the upload goes without receiving data.
 
 ## Running as a Systemd Service
 

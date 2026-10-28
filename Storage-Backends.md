@@ -26,6 +26,7 @@ Each endpoint has its own directory, named after its path without the leading sl
 ```
 data/
 ├── org_repo/
+│   ├── .tmp/  (uploads in progress)
 │   ├── ab/
 │   │   ├── cd/
 │   │   │   └── abcdef0123456789...  (full OID as filename)
@@ -44,7 +45,7 @@ The first two characters of the OID form the first directory level, the next two
 
 ### Upload Process
 
-1. The object is written to a temporary file in the same directory
+1. The object is written to a temporary file in the endpoint's `.tmp` directory
 2. SHA-256 hash is computed during the write and verified against the declared OID
 3. If the hash matches, the temporary file is atomically renamed to the final path
 4. If the hash does not match, the temporary file is deleted and the upload is rejected
