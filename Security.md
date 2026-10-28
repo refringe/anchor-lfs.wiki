@@ -83,7 +83,7 @@ rate_limit_window = "1m"
 
 ### OID Validation
 
-Object IDs (OIDs) must be exactly 64 hexadecimal characters (representing a SHA-256 hash). Invalid OIDs are rejected with a `422` by the HTTP layer, and the storage adapters independently validate every OID before building a filesystem path or S3 key, so a malformed OID can never reach the disk or the bucket.
+Object IDs (OIDs) must be exactly 64 hexadecimal characters (representing a SHA-256 hash). Invalid OIDs are rejected by the HTTP layer (`422` in a batch or verify request, `404` in a download or upload URL), and the storage adapters independently validate every OID before building a filesystem path or S3 key, so a malformed OID can never reach the disk or the bucket.
 
 ### Upload Integrity
 
