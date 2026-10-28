@@ -138,7 +138,7 @@ When caching is enabled, permission changes on GitHub may take up to `auth_cache
 | GitHub API response | Anchor LFS response |
 |---------------------|---------------------|
 | `401` (bad or expired token) | `401` and the client asks for credentials again |
-| `403` or `404` (token cannot see the repository, cannot read or write its contents, or is not authorised for the organisation's SAML SSO) | `403` "insufficient permissions" |
+| `403` or `404` (token cannot see the repository, cannot read or write its contents, or is not authorised for the organisation's SAML SSO) | `404` "repository not found" for downloads, `403` "insufficient permissions" for uploads and locks |
 | Rate limit (`403` with `X-RateLimit-Remaining: 0`, a secondary rate limit, or `429`) | `429` with `Retry-After` (at most one hour); Git LFS waits and retries |
 | `5xx` or no response | `502` "authentication service unavailable" |
 

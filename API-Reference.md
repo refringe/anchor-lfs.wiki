@@ -417,7 +417,7 @@ Set `force` to `true` to override lock ownership and unlock a file locked by ano
 | `400` | Bad request (uploaded content does not match its SHA-256 OID, or the upload was interrupted) |
 | `401` | Unauthorised (missing or invalid credentials) |
 | `403` | Forbidden (insufficient permissions) |
-| `404` | Not found |
+| `404` | Not found (also a batch download whose credentials cannot read the repository) |
 | `406` | Not acceptable (the `Accept` header does not allow `application/vnd.git-lfs+json`) |
 | `408` | Request timeout (an upload sent no data for `upload_idle_timeout`) |
 | `409` | Conflict (lock already exists) |
