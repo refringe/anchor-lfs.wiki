@@ -122,7 +122,7 @@ Negotiate downloads or uploads for one or more objects. Rate limited.
 |-------|----------|-------------|
 | `operation` | Yes | `"download"` or `"upload"` |
 | `transfers` | No | Transfer adapters the client supports. Only `"basic"` is supported. |
-| `hash_algo` | No | Hash algorithm. Only `"sha256"` is supported. |
+| `hash_algo` | No | Hash algorithm. Only `"sha256"` is supported; any other value gives every object a `409` error. |
 | `ref` | No | Git ref for the request. Accepted for spec compliance but Anchor LFS authorises at repository level, not per-branch. |
 | `objects` | Yes | Array of objects to download or upload. Maximum 1000 per request; more returns `413`. |
 
@@ -161,7 +161,7 @@ With S3 storage and presigned URLs enabled, `upload` and `download` actions poin
 
 **Error responses per object:**
 
-If an individual object has an error (e.g., not found during download, exceeds max size during upload, or already stored with a different size than the one declared), the response includes an `error` field instead of `actions`:
+If an individual object has an error (e.g., not found during download, exceeds max size during upload, already stored with a different size than the one declared, or requested with an unsupported `hash_algo`), the response includes an `error` field instead of `actions`:
 
 ```json
 {
